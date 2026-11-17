@@ -1461,7 +1461,7 @@ body.mg-lock{overflow:hidden}
       <div class="examples" id="examples"></div>
     </div>
     <div class="vo-home" data-hs="1"><button type="button" class="pchip" id="voHome" aria-pressed="false">🎙 音声会話モード OFF</button><small class="tb-l">問いを読み上げ、声で答えます（聞きとった答えは確認してから入ります）。魔物とのバトルはクイズとなぞなぞに。</small></div>
-    <div class="prof-row" data-hs="1"><small class="tb-l">あなたの立場（えらぶと、問いの内容が合わせて変わります・任意）</small>
+    <div class="prof-row" data-hs="1"><small class="tb-l">あなたの立場（いくつでも えらべます。えらぶと、問いの内容が合わせて変わります・任意）</small>
       <div class="prof-chips" id="roleCtl" role="group" aria-label="あなたの立場"></div>
       <div class="prof-chips" id="marCtl" role="group" aria-label="結婚"></div></div>
     <div class="age-row" data-hs="1"><label for="ageInput">あなたの年齢<input id="ageInput" type="number" min="3" max="110" inputmode="numeric" placeholder="例：15">歳</label><small>入れると、最後に「何歳で何をするか」の人生のタイムスケジュールを作ります（任意）</small></div>
@@ -1966,6 +1966,10 @@ const BANKS = {
   memact: ['記念日をふたりで祝う', '月に1回デートの日を決める', '思い出の場所にまた行く', '写真やアルバムに残す', '新しいことにふたりで挑戦する', '感謝を手紙で伝える'],
   knowact: ['好きなお店を教え合う', '次に会う日を決める', 'おたがいの趣味を体験する', '聞いてみたいことを3つ用意する', '家族の話をしてみる', 'ゆっくり話せる場所に行く'],
   pkind: ['思いやりがある人', 'よく笑う人', '誠実な人', '話をよく聞いてくれる人', '努力家の人', 'おだやかな人'],
+  fpkind: ['いつも味方でいてくれる', 'よく笑う', '家族思い', 'がんばり屋', '話を聞いてくれる', 'おだやか'],
+  fwwhen: ['結婚記念日に食事をする', '相手の誕生日を祝う', '次の連休に出かける', '毎月1回ふたりの日をつくる'], fwstyle: ['毎晩お茶を飲みながら話す', '週末にいっしょに出かける', 'いっしょに料理する', '朝いっしょに散歩する'],
+  fwhat: ['週に1回、夫婦でゆっくり話す', '毎月の家計を夫婦で見直す', '月に1回、ふたりで出かける', '毎日「ありがとう」を言う'],
+  ffnum: ['いまの家族のまま', '子どもがもう1人ほしい', '孫の顔が見たい', '親といっしょに暮らす'],
   pvalue: ['家族の時間', 'お金の使い方', '健康', '仕事への向き合い方', '趣味を大切にすること', '感謝を伝えること'],
   pdo: ['いっしょに料理をする', '旅行に行く', '散歩をする', '趣味を楽しむ', 'ゆっくり話す', '季節の行事を楽しむ'],
   pgive: ['話を聞く', '体を気づかう', 'ありがとうを伝える', '家事を分け合う', '夢を応援する', '笑わせる'],
@@ -2059,7 +2063,11 @@ const KINDS = [
     expert: ['結婚・子育てにかかるお金', '住まいの選び方', '年金と老後のお金', 'パートナーとの話し合い方', '家事・育児の分担', '国や自治体の支援制度'],
     act: ['月1回出会いの場に行く', '毎月決まった額を貯金する', '家族と週1回ゆっくり話す', '毎年健康診断を受ける', '趣味のサークルに入る', 'ライフプランを書き出す'],
     wall: ['出会いがない', 'お金が足りるか不安', '仕事が忙しい', '相手と考えが合わない', '健康が心配', 'ひとりのほうが気楽'],
-    first: ['理想の暮らしを書き出す', '家計簿をつけ始める', '気になる交流会を調べる', '大切な人に気持ちを伝える']}},
+    first: ['理想の暮らしを書き出す', '家計簿をつけ始める', '気になる交流会を調べる', '大切な人に気持ちを伝える']},
+    bm: {need: ['夫婦で話す時間', '心のゆとり', '貯金と家計の計画', '健康な体', '住まいの見直し', '家族との話し合い'],
+      act: ['夫婦で週1回ゆっくり話す', '毎月決まった額を貯金する', '記念日をふたりで祝う', '毎年健康診断を受ける', 'いっしょに散歩する', 'ライフプランを書き出す'],
+      wall: ['話す時間がない', 'お金が足りるか不安', '仕事が忙しい', '相手と考えが合わない', '健康が心配', '親の介護が心配'],
+      first: ['これからの暮らしを書き出す', '家計簿をつけ始める', '相手に「ありがとう」を伝える', '次の休みの予定をふたりで決める']}},
   {k: 'exam', n: '資格・試験', re: /(資格|試験|検定|合格|受験|免許|士に|英検|漢検|TOEIC|宅建|国家)/i, b: {
     need: ['試験範囲の知識', '過去問を解く力', '毎日の勉強時間', '合格ラインの把握', '苦手科目の克服', '受験の申し込み'],
     expert: ['出題傾向の分析', '頻出分野の暗記', '合格基準と配点', '法改正など最新情報', '本番の時間配分', '暗記と理解の使い分け'],
@@ -2118,7 +2126,7 @@ const KINDS = [
 const themeKind = x => x && x.theme ? KINDS.find(k => k.re.test(x.theme)) || null : null;
 /* which kind list fits each question (stage `o`, or a plan field's bank key) */
 const KIND_KEY = {verify: 'act', need: 'need', act: 'act', expert: 'expert', learn: 'expert', wall: 'wall', what: 'act', what2: 'act', d100: 'act', first: 'first'};
-const kindBank = (x, key) => { const K = themeKind(x), m = KIND_KEY[key]; return K && m ? K.b[m] || [] : []; };
+const kindBank = (x, key) => { const K = themeKind(x), m = KIND_KEY[key]; return K && m ? (K.bm && isPair(x) && K.bm[m]) || K.b[m] || [] : []; };
 const withKind = (x, key, base) => [...new Set([...kindBank(x, key), ...base])].slice(0, 14);
 const ALL_BANK = new Set([...Object.values(BANKS).flat(), ...KINDS.flatMap(k => Object.values(k.b).flat())]);
 const EVENTS = [
@@ -3060,7 +3068,8 @@ const LIFE_NAMES = {
   lifeup: {town: '出会いの町', river: '結婚の川', cave: '子育ての洞窟', post: '家づくりの山道', castle: 'しあわせの住まい'}
 };
 const W_MIX = {}, W_LIFE = {};
-const W = () => { const b = W0(), L = S && LIFE_NAMES[S.course]; if (!L) return b; const k = curWorld() + curCh() + S.course; return W_LIFE[k] || (W_LIFE[k] = {...b, names: {...b.names, ...L}}); };
+const isFuu = x => !!x && (x.coop ? x.coop.rel === 'fuu' : !!(x.prof && x.prof.married));
+const W = () => { const b = W0(), L = S && LIFE_NAMES[S.course]; if (!L) return b; const fu = isFuu(S) && L.town === '出会いの町', k = curWorld() + curCh() + S.course + (fu ? 'f' : ''); return W_LIFE[k] || (W_LIFE[k] = {...b, names: {...b.names, ...L, ...(fu ? {town: 'ふたりの町'} : {})}}); };
 const W0 = () => {
   const w = curWorld(), ch = curCh(); if (ch === 1) return WORLDS[w];
   const k = w + ch; if (W_MIX[k]) return W_MIX[k];
@@ -8039,6 +8048,7 @@ const KON_COMMON = {
   '最初の一歩': {l: 'ふたりの次の一歩', q: '門をひらく合言葉は「次の一歩」。次に会うときまでに、ふたりでやってみたいことは？', qf: '門をひらく合言葉は「次の一歩」。次に会うときまでに、ふたりでやってみたいことは？', hint: '「好きなお店を教え合う」くらい小さなことでOK。'}
 };
 const FUU_COMMON = {
+  '必殺技': {...CP_COMMON['必殺技'], fl: {what: ['ふたりの必殺技：何をする？', '何を', '例：週に1回、夫婦でゆっくり話す', 'fwhat']}},
   '未来の自分': {l: '未来のふたり', q: '未来の道で、年を重ねたふたりに会った！ 未来のふたりは、今のふたりに何と言う？'},
   '感謝したい人': {q: '城の大臣が問う。ここまで夫婦で歩んでこられたのは、誰のおかげかな？ ふたりを支えてくれた人は？'},
   '最初の一歩': {q: '門をひらく合言葉は「最初の一歩」。ふたりの必殺技「{@what}」のために、今日・明日やることは？', qf: '門をひらく合言葉は「最初の一歩」。これからのふたりのために、今日・明日やることは？'}
@@ -8069,12 +8079,12 @@ const COUPLE_REL = {
       '理想の住まい': {l: 'これからの住まい', q: '大工の棟梁が図面を広げた。これからのふたりの住まいは？ 住みつづける・リフォーム・住みかえ…どこで、どんな家に、何にこだわる？', fl: {hwhere: ['これからどこに住みたい？', '場所', '例：今の家に住みつづける'], htype: ['どんな住まいにしたい？', '住まい', '例：段差のない平屋にリフォーム'], hmust: ['ゆずれないことは？', 'こだわり', '例：孫が泊まれる部屋'], hbudget: ['予算や資金の計画は？', '予算', '例：退職金の一部で']}}
     },
     lifeup: {...FUU_COMMON,
-      '理想のパートナー': {l: 'ふたりの歩み', q: '出会いの町の長老が聞く。ふたりはこれからどんな夫婦でいたい？ 相手の好きなところ、大切にしたい価値観、いっしょにしたいこと、相手にしてあげたいことは？', fl: {pkind: ['相手のどんなところが好き？', '好きなところ', '例：いつも味方でいてくれるところ'], pvalue: ['夫婦で大切にしたい価値観は？', '価値観', '例：ありがとうを言葉にする'], pdo: ['これからふたりでしたいことは？', 'したいこと', '例：年に一度の夫婦旅行'], pgive: ['相手にしてあげたいことは？', 'してあげたいこと', '例：体を気づかう']}},
+      '理想のパートナー': {l: 'ふたりの歩み', npc: 'ふたりの町の長老', q: 'ふたりの町の長老が聞く。ふたりはこれからどんな夫婦でいたい？ 相手の好きなところ、大切にしたい価値観、いっしょにしたいこと、相手にしてあげたいことは？', fl: {pkind: ['相手のどんなところが好き？', '好きなところ', '例：いつも味方でいてくれるところ', 'fpkind'], pvalue: ['夫婦で大切にしたい価値観は？', '価値観', '例：ありがとうを言葉にする'], pdo: ['これからふたりでしたいことは？', 'したいこと', '例：年に一度の夫婦旅行'], pgive: ['相手にしてあげたいことは？', 'してあげたいこと', '例：体を気づかう']}},
       '出会い方': {l: 'ふたりの思い出', min: 1, q: '町の案内人が聞く。ふたりの思い出で、いちばん心に残っているのは？（出会い・結婚式・家族の記念日 など）', hint: '出会った日、結婚式、家族の記念日、忘れられない言葉。ふたりで思い出しながら書こう。'},
       'やること': {bk: 'memact', q: '「{a}」のような思い出を、これからも作っていくために、ふたりで何をする？'},
-      '理想の結婚': {l: '夫婦の約束', q: '川の精が聞く。これからも仲よくいるための、ふたりの約束は？', fl: {wwhen: ['次の記念日はいつ？ どう祝う？', '記念日', '例：結婚記念日にふたりで食事'], wstyle: ['ふたりの時間の過ごし方は？', '過ごし方', '例：毎晩お茶を飲みながら話す'], wrule: ['ふたりのルールは？', 'ルール', '例：けんかはその日のうちに仲直り'], wpromise: ['いちばん大切にしたい約束は？', '約束', '例：ありがとうを毎日言う']}},
+      '理想の結婚': {l: '夫婦の約束', q: '川の精が聞く。これからも仲よくいるための、ふたりの約束は？', fl: {wwhen: ['次の記念日はいつ？ どう祝う？', '記念日', '例：結婚記念日にふたりで食事', 'fwwhen'], wstyle: ['ふたりの時間の過ごし方は？', '過ごし方', '例：毎晩お茶を飲みながら話す', 'fwstyle'], wrule: ['ふたりのルールは？', 'ルール', '例：けんかはその日のうちに仲直り'], wpromise: ['いちばん大切にしたい約束は？', '約束', '例：ありがとうを毎日言う']}},
       '話し合うこと': {q: '川の渡し守が聞く。これからのために、ふたりで話し合っておきたいことは？（お金・健康・仕事・家族・住まい…）'},
-      '理想の家族': {l: '家族のこれから', q: '家族の守り神が聞く。ふたりの家族を、これからどんな家族にしたい？ 大切にしたい習慣や、次の世代に伝えたいことは？'},
+      '理想の家族': {l: '家族のこれから', q: '家族の守り神が聞く。ふたりの家族を、これからどんな家族にしたい？ 大切にしたい習慣や、次の世代に伝えたいことは？', fl: {fnum: ['これからの家族のかたちは？', '家族', '例：いまの4人家族で仲よく', 'ffnum']}},
       '不安': {q: 'モンスター「ふあん」がささやく…「この先が心配だろう」。これからの暮らしで、ふたりがいちばん心配なことは何？'},
       '理想の家づくり': {l: 'これからの住まい', q: '大工の棟梁が図面を広げた。これからのふたりの住まいは？ 住みつづける・リフォーム・住みかえ…どこで、どんな家に？'},
       '家づくりの準備': {q: '山道の測量士が聞く。これからの住まいのために、ふたりで準備することは？'},
@@ -8088,21 +8098,29 @@ function coupleStages(course, stages, rel){
   return stages.map(st => {
     const o = M[st.l]; if (!o || st.wild) return st;
     const n = {...st, q: o.q, vq: undefined, alt: o.alt || undefined};
-    if (o.qf) n.qf = o.qf; if (o.bk) n.bk = o.bk; if (o.min) n.min = o.min; if (o.l) n.l = o.l; if (o.hint) n.hint = o.hint;
-    if (o.fl && st.fields) n.fields = st.fields.map(f => o.fl[f[0]] ? [f[0], o.fl[f[0]][0], o.fl[f[0]][1], o.fl[f[0]][2], f[4]] : f);
+    if (o.qf) n.qf = o.qf; if (o.bk) n.bk = o.bk; if (o.min) n.min = o.min; if (o.l) n.l = o.l; if (o.hint) n.hint = o.hint; if (o.npc) n.npc = o.npc;
+    if (o.fl && st.fields) n.fields = st.fields.map(f => o.fl[f[0]] ? [f[0], o.fl[f[0]][0], o.fl[f[0]][1], o.fl[f[0]][2], o.fl[f[0]][3] || f[4]] : f);
     return n;
   });
 }
 /* ---------- questions that fit the player: the theme (what kind of dream), the player's situation (student, worker…)
    and marriage. Applied once when a journey starts; stages changed here keep their wording (no random variants) ---------- */
 const ROLE = {student: ['🎒', '学生'], worker: ['💼', '社会人'], home: ['🏠', '主婦・主夫'], owner: ['🏪', '経営者・自営業'], senior: ['🌿', 'シニア（定年後）']};
+/* per role: when there is time (after 明日の…), what the excuse monster whispers, what the plan has to fit around */
 const ROLE_Q = {
-  student: {when: '明日の休み時間や放課後', stop: '{M}が「宿題が終わってからでいいよ」とささやく…。ゲームやスマホなど、夢のじゃまをしている習慣や、つい言ってしまう言い訳は？', hint: '学校や部活と両立できる形で考えてみよう。'},
-  worker: {when: '明日の出勤前・昼休み・仕事帰り', stop: '{M}が「仕事で疲れたから、今日はいいよ」とささやく…。夢のじゃまをしている習慣や、つい言ってしまう言い訳は？', hint: '仕事と両立できる時間（朝・昼休み・週末）で考えてみよう。'},
-  home: {when: '明日の家事の合間や家族が寝たあと', stop: '{M}が「家族のことが先でしょ」とささやく…。自分の夢を後回しにしてしまう習慣や言い訳は？', hint: '家事や家族の予定の合間でできる形で考えてみよう。'},
-  owner: {when: '明日、お店や事業の中で', stop: '{M}が「忙しいから後回しでいいよ」とささやく…。夢のじゃまをしている習慣や、つい言ってしまう言い訳は？', hint: '事業や仕事の中で、いっしょに進められる形で考えてみよう。'},
-  senior: {when: '明日、体に無理のない範囲で', stop: '{M}が「もう年だから」とささやく…。夢をあきらめさせようとする習慣や言い訳は？', hint: 'これまでの経験や人とのつながりを生かして、体に無理のない形で考えてみよう。'}
+  student: {slot: '休み時間や放課後', say: '宿題が終わってからでいいよ', fit: '学校や部活'},
+  worker: {slot: '出勤前・昼休み・仕事帰り', say: '仕事で疲れたから、今日はいいよ', fit: '仕事'},
+  home: {slot: '家事の合間や家族が寝たあと', say: '家族のことが先でしょ', fit: '家事や家族の予定'},
+  owner: {slot: 'お店や事業の合間', say: '忙しいから後回しでいいよ', fit: 'お店や事業'},
+  senior: {slot: '体に無理のない時間', say: 'もう年だから', fit: '体調', tip: 'これまでの経験や人とのつながりも生かそう。'}
 };
+/* several roles together (a working parent, a student with a part-time job…): one question that fits all of them */
+function roleQ(roles){
+  const R = roles.map(r => ROLE_Q[r]).filter(Boolean); if (!R.length) return null;
+  return {when: '明日の' + R.map(r => r.slot).join('、または'),
+    stop: `{M}が${R.map(r => `「${r.say}」`).join('')}とささやく…。夢のじゃまをしている習慣や、つい言ってしまう言い訳は？`,
+    hint: `${R.map(r => r.fit).join('・')}と両立できる形で考えてみよう。${R.map(r => r.tip || '').join('')}`};
+}
 /* question per theme kind and question type (o) */
 const KIND_Q = {
   exam: {need: '「{t}」の合格に向けて、いまの自分に足りないもの（知識・勉強時間・環境）は何？', expert: '「{t}」の試験で、合格者が必ずおさえている分野やコツは何だと思う？', wall: '{M}がささやく…「どうせ落ちるよ」。「{t}」の合格をあきらめたくなるとしたら、それはどんな時？', vision: '「{t}」に合格したら、誰がどんなふうに喜ぶ？'},
@@ -8115,10 +8133,10 @@ const KIND_Q = {
   job: {need: '「{t}」のために、仕事で必要な力や経験は何？', expert: '「{t}」の仕事で、一流の人がやっていることは何だと思う？', wall: '{M}がささやく…「向いていないよ」。「{t}」でくじけそうになるとしたら、それはどんな時？', vision: '「{t}」がかなったら、仕事で誰の役に立てる？'},
   house: {need: '「{t}」のために必要なもの（資金・土地・情報・家族の話し合い）は何？', expert: '家づくりで後悔しなかった人が、事前にやっていたことは何だと思う？', wall: '{M}がささやく…「ローンが払えなくなるよ」。「{t}」で、いちばん心配なことは何？', vision: '「{t}」がかなったら、新しい家で誰とどんな時間を過ごしたい？'}
 };
-const profRole = x => { const p = x.prof || {}; if (ROLE[p.role]) return p.role; const a = x.age || p.age; return a && a <= 18 ? 'student' : a && a >= 65 ? 'senior' : ''; };
+const profRoles = x => { const p = x.prof || {}, r = (p.roles || (p.role ? [p.role] : [])).filter(k => ROLE[k]); if (r.length) return r; const a = x.age || p.age; return a && a <= 18 ? ['student'] : a && a >= 65 ? ['senior'] : []; };
 const isPair = x => !!x && !!(x.coop || (x.prof && x.prof.married));
 function adaptStages(x){
-  const kind = themeKind(x), K = !LIFE_C.has(x.course) && kind && KIND_Q[kind.k], role = profRole(x), RQ = ROLE_Q[role];
+  const kind = themeKind(x), K = !LIFE_C.has(x.course) && kind && KIND_Q[kind.k], RQ = roleQ(profRoles(x));
   let st = x.stages.map(s => {
     if (s.wild || s.ch > 1) return s;
     let n = s;
@@ -8147,7 +8165,7 @@ function newSession(theme, stages, timed, mode, level, keep){
   S.prof = {...homeProf, age: S.age || null}; S.stages = adaptStages(S);
   if (S.quest && $('#chkCoop').checked && LIFE_C.has(S.course)){ const a = cleanAvatar(S.avatar), life = true;
     S.coop = {n: [S.heroName || 'プレイヤー1', ($('#p2Name').value || '').trim().slice(0, 8) || (life ? 'パートナー' : 'プレイヤー2')], cur: 0, turn: 0, last: 0,
-      av: cleanAvatar(homeAvatar2 || partnerOf(a))}; S.coop.rel = REL[homeRel] ? homeRel : 'kou'; S.stages = coupleStages(S.course, S.stages, S.coop.rel); }
+      av: cleanAvatar(homeAvatar2 || partnerOf(a))}; S.coop.rel = S.prof.married ? 'fuu' : REL[homeRel] ? homeRel : 'kou'; S.stages = coupleStages(S.course, S.stages, S.coop.rel); }
   if (S.quest){ S.quest.rivals = newRivals(S).slice(0, homeCpu); S.quest.party = [];
     const code = ($('#raceCode').value || '').trim().slice(0, 12);
     S.online = $('#chkOnline').checked && code ? {code, nick: (S.heroName || 'プレイヤー').slice(0, 8), ci: rnd(OP_COLORS.length)} : null; if (bossStage(S) >= 0){ S.quest.beats = [{k: 'intro'}]; S.quest.qs = 'story'; } }
@@ -8197,13 +8215,15 @@ function renderPreview0(){
 }
 $('#clsCtl').addEventListener('click', e => { const b = e.target.closest('[data-cls]'); if (!b) return; homeCls = b.dataset.cls; saveHome(); renderMaker(); });
 let homeAvatar2 = null, homeRel = 'kou';
-let homeProf = (() => { const p = store.get('mindquest-prof', null) || {}; return {role: ROLE[p.role] ? p.role : '', married: !!p.married}; })();
+let homeProf = (() => { const p = store.get('mindquest-prof', null) || {}; return {roles: (Array.isArray(p.roles) ? p.roles : p.role ? [p.role] : []).filter(k => ROLE[k]), married: !!p.married}; })();
 function renderProf(){
-  $('#roleCtl').innerHTML = Object.entries(ROLE).map(([k, [ic, n]]) => `<button type="button" class="pchip${homeProf.role === k ? ' on' : ''}" data-role="${k}" aria-pressed="${homeProf.role === k}">${ic} ${n}</button>`).join('');
+  $('#roleCtl').innerHTML = Object.entries(ROLE).map(([k, [ic, n]]) => `<button type="button" class="pchip${homeProf.roles.includes(k) ? ' on' : ''}" data-role="${k}" aria-pressed="${homeProf.roles.includes(k)}">${ic} ${n}</button>`).join('');
   $('#marCtl').innerHTML = [['', '独身'], ['1', '既婚']].map(([v, n]) => `<button type="button" class="pchip${String(homeProf.married ? '1' : '') === v ? ' on' : ''}" data-mar="${v}" aria-pressed="${String(homeProf.married ? '1' : '') === v}">${v ? '💍 ' : '🙂 '}${n}</button>`).join('');
 }
-$('#roleCtl').addEventListener('click', e => { const b = e.target.closest('[data-role]'); if (!b) return; homeProf.role = homeProf.role === b.dataset.role ? '' : b.dataset.role; store.set('mindquest-prof', homeProf); renderProf(); });
-$('#marCtl').addEventListener('click', e => { const b = e.target.closest('[data-mar]'); if (!b) return; homeProf.married = !!b.dataset.mar; if (homeProf.married) homeRel = 'fuu'; store.set('mindquest-prof', homeProf); renderProf(); if (typeof renderVs === 'function') renderVs(); });
+$('#roleCtl').addEventListener('click', e => { const b = e.target.closest('[data-role]'); if (!b) return; const k = b.dataset.role, on = !homeProf.roles.includes(k); homeProf.roles = on ? [...homeProf.roles, k] : homeProf.roles.filter(r => r !== k);
+  if (on && k === 'home' && !homeProf.married){ homeProf.married = true; homeRel = 'fuu'; toast('「主婦・主夫」なので「既婚」にしました（ちがうときは「独身」を押してください）'); if (typeof renderVs === 'function') renderVs(); }
+  store.set('mindquest-prof', homeProf); renderProf(); renderExamples(); });
+$('#marCtl').addEventListener('click', e => { const b = e.target.closest('[data-mar]'); if (!b) return; homeProf.married = !!b.dataset.mar; if (homeProf.married) homeRel = 'fuu'; store.set('mindquest-prof', homeProf); renderProf(); renderExamples(); if (typeof renderVs === 'function') renderVs(); });
 function renderRel(){ $('#relCtl').innerHTML = Object.entries(REL).map(([k, [ic, n, d]]) => `<button type="button" role="radio" data-rel="${k}" aria-checked="${k === homeRel}"><i class="ci" style="--ic:${{kon: '#FFE0EC', kou: '#FFE7A8', fuu: '#E3E9FF'}[k]}">${ic}</i><b>${n}</b><small>${d}</small></button>`).join(''); }
 const partnerOf = a => cleanAvatar({...a, sex: a.sex === 'm' ? 'f' : 'm', hair: a.sex === 'm' ? 'long' : 'short', shirt: (a.shirt + 3) % SHIRTS.length});
 function renderMaker2(){
@@ -8276,10 +8296,12 @@ function renderPresets(){
     c.append(b);
   });
 }
+var EX_MARRIED = ['夫婦でずっと仲よくいたい', '家族の時間をふやしたい', '理想の家を建てたい', '子どもをのびのび育てたい', '幸せな老後を送りたい', '親孝行をしたい'];
 function renderExamples(){
   const c = $('#examples'); c.innerHTML = '';
-  if (PRESETS[presetKey].ex[0]) $('#themeInput').placeholder = '例：' + PRESETS[presetKey].ex[0];
-  PRESETS[presetKey].ex.forEach(t => {
+  const exs = (homeProf.married && LIFE_C.has(presetKey) ? EX_MARRIED : null) || PRESETS[presetKey].ex;
+  if (exs[0]) $('#themeInput').placeholder = '例：' + exs[0];
+  exs.forEach(t => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'ex'; b.textContent = t;
     b.onclick = () => { $('#themeInput').value = t; checkBegin(); };
     c.append(b);
