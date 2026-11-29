@@ -145,6 +145,8 @@
   .carrow .cbtns .edit{color:var(--accent); border-color:#c7dbff; background:#eef3fb}
   .carrow .cbtns .del{color:#991b1b; border-color:#f5c6cb; background:#fdecec}
   .carempty{padding:14px; text-align:center; color:var(--sub); font-size:13px; background:#fff; border:1px dashed var(--line); border-radius:12px}
+  /* 日別パネルから開く編集モーダルは前面に */
+  #carReserveOv, #carMaintOv, #carVehOv{z-index:70}
   /* ヘルプ（使い方の検索） */
   .helpbtn{background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.45);
     border-radius:20px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer}
@@ -1028,7 +1030,7 @@
   function carDelete(){ const id=$('rEdit').value; if(id&&confirm('この予約を削除しますか？')) ref('carEntries/'+id).remove().then(()=>{ cHideAll(); toast('削除しました','ok'); }); }
   function maintDelete(){ const id=$('mEdit').value; if(id&&confirm('この整備予定を削除しますか？')) ref('carEntries/'+id).remove().then(()=>{ cHideAll(); toast('削除しました','ok'); }); }
   function cShow(ov){ ov.classList.add('show'); }
-  function cHideAll(){ ['carReserveOv','carMaintOv','carDayOv','carVehOv'].forEach(id=> $(id).classList.remove('show')); }
+  function cHideAll(){ ['carReserveOv','carMaintOv','carVehOv'].forEach(id=> $(id).classList.remove('show')); } // 日別パネルは残す（修正後もこの画面に戻る）
   function bindCar(){
     document.querySelectorAll('#carReserveOv [data-cclose],#carMaintOv [data-cclose],#carDayOv [data-cclose],#carVehOv [data-cclose]').forEach(b=> b.onclick=()=> b.closest('.modal-ov').classList.remove('show'));
     ['carReserveOv','carMaintOv','carDayOv','carVehOv'].forEach(id=>{ const ov=$(id); ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('show'); }); });

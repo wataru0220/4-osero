@@ -222,6 +222,8 @@
   .carrow .cbtns .edit{color:var(--brand); border-color:#c7dbff; background:#eef3fb}
   .carrow .cbtns .del{color:#991b1b; border-color:#f5c6cb; background:#fdecec}
   .carempty{padding:14px; text-align:center; color:var(--sub); font-size:13px; background:#fff; border:1px dashed var(--line); border-radius:12px}
+  /* 日別パネルから開く編集モーダルは前面に（日別パネルの上に重ねる） */
+  #carReserveOv, #carMaintOv, #carVehOv{z-index:70}
 </style>
 </head>
 <body>
@@ -1132,7 +1134,8 @@
 
   // ---- モーダル開閉・ビュー切替 ----
   function cShow(ov){ ov.classList.add('on'); }
-  function cHideAll(){ document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on')); }
+  // 編集系モーダルだけ閉じる（日別パネルは開いたまま＝修正後もこの画面に戻る）
+  function cHideAll(){ ['carReserveOv','carMaintOv','carVehOv'].forEach(id=> $(id).classList.remove('on')); }
   function bindCarModals(){
     document.querySelectorAll('[data-cclose]').forEach(b=> b.onclick=()=> b.closest('.ov').classList.remove('on'));
     ['carReserveOv','carMaintOv','carDayOv','carVehOv'].forEach(id=>{ const ov=$(id);
