@@ -81,6 +81,58 @@
   .modal .mbtns{display:flex; gap:8px; margin-top:14px}
   .modal .mbtns button{flex:1; padding:11px; border-radius:9px; font-weight:700; cursor:pointer; border:0}
   .modal .mbtns .save{background:var(--ok); color:#fff} .modal .mbtns .cancel{background:#fff; color:var(--sub); border:1.5px solid var(--line)}
+  .modal .mbtns .del{background:#fee2e2; color:#991b1b; flex:0 0 auto; padding:11px 15px}
+  /* ===== 社用車（管理：全職員の予定確認＋代理入力） ===== */
+  .seg{display:flex; gap:7px}
+  .seg button{flex:1; padding:10px 6px; border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius:9px; font-weight:700; cursor:pointer; font-size:14px}
+  .seg button.on{background:var(--accent); border-color:var(--accent); color:#fff}
+  .vpick{display:flex; gap:7px}
+  .vpick button{flex:1; border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:9px 4px; font-size:13px; font-weight:800; cursor:pointer; color:var(--ink); display:flex; flex-direction:column; align-items:center; gap:3px}
+  .vpick button .ic{font-size:20px} .vpick button.on{border-width:2px}
+  .vcards{display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:16px}
+  @media(min-width:620px){ .vcards{grid-template-columns:1fr 1fr 1fr} }
+  .vcard{background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 13px}
+  .vcard .vh{display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px}
+  .vcard .vh .ic{font-size:20px} .vcard .vh .dot{width:11px; height:11px; border-radius:50%}
+  .vcard .vh .cog{margin-left:auto; background:#f1f5f9; border:0; border-radius:8px; width:30px; height:30px; font-size:14px; cursor:pointer; color:var(--sub)}
+  .vrow{display:flex; align-items:center; gap:7px; font-size:12.5px; margin-top:8px}
+  .vrow .lbl{color:var(--sub); min-width:46px; font-weight:700} .vrow .val{font-weight:700}
+  .pill{font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; white-space:nowrap}
+  .pill.ok{background:#dcfce7; color:#166534} .pill.warn{background:#ffedd5; color:#9a3412}
+  .pill.bad{background:#fee2e2; color:#991b1b} .pill.mut{background:#eef2f7; color:#64748b}
+  .carbar{display:flex; align-items:center; gap:8px; margin:4px 0 8px}
+  .carbar h2{font-size:16px; margin:0}
+  .carbar .nav{margin-left:auto; display:flex; gap:6px}
+  .carbar .nav button{background:#fff; border:1px solid var(--line); border-radius:9px; width:38px; height:38px; font-size:19px; cursor:pointer; color:var(--accent); font-weight:800}
+  .carbar .nav .today{width:auto; padding:0 12px; font-size:13px}
+  .carfilters{display:flex; gap:7px; flex-wrap:wrap; margin:0 0 10px}
+  .carfilters label{display:flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 11px; font-size:13px; font-weight:700; cursor:pointer; color:var(--ink)}
+  .carcal{background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px; max-width:720px}
+  .ccal-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px}
+  .ccal-wd{text-align:center; font-size:12px; font-weight:800; color:var(--sub); padding:3px 0}
+  .ccal-wd.sun{color:#c0392b} .ccal-wd.sat{color:var(--accent)}
+  .ccell{min-height:72px; border:1px solid #eef1f6; border-radius:9px; padding:3px; background:#fafbfd; cursor:pointer; display:flex; flex-direction:column; gap:2px; overflow:hidden; white-space:normal}
+  .ccell.empty{background:transparent; border:0; cursor:default}
+  .ccell.today{box-shadow:inset 0 0 0 2px var(--accent)}
+  .ccell .dn{font-size:13px; font-weight:800; line-height:1}
+  .ccell.sun .dn{color:#c0392b} .ccell.sat .dn{color:var(--accent)}
+  .cchip{font-size:10px; font-weight:800; border-radius:5px; padding:1px 3px; color:#fff; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:2px}
+  .cchip .sl{background:rgba(255,255,255,.3); border-radius:3px; padding:0 2px; font-size:9px}
+  .cchip.maint{background:repeating-linear-gradient(45deg,#475569,#475569 5px,#334155 5px,#334155 10px)}
+  .cchip.more{background:#eef2f7; color:var(--sub); justify-content:center}
+  .carlegend{display:flex; gap:10px; flex-wrap:wrap; font-size:11.5px; color:var(--sub); margin:9px 2px 0}
+  .carlegend span{display:flex; align-items:center; gap:5px} .carlegend .sw{width:12px; height:12px; border-radius:4px}
+  .dayt{width:100%; border-collapse:collapse}
+  .dayt th{font-size:12px; color:var(--sub); padding:6px 4px; text-align:center; border:1px solid var(--line); background:#f4f7fb}
+  .dayt th:first-child{text-align:left}
+  .dayt td{padding:6px 4px; border:1px solid var(--line); vertical-align:top; white-space:normal}
+  .vname{font-weight:800; font-size:13px; display:flex; align-items:center; gap:5px; white-space:nowrap}
+  .vname .ic{font-size:17px}
+  .slotbox{border-radius:9px; padding:7px 5px; font-size:12px; min-height:48px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer; text-align:center}
+  .slotbox.free{background:#f1f5f9; color:var(--sub); border:1.5px dashed #cbd5e1}
+  .slotbox.taken{color:#fff; font-weight:700}
+  .slotbox.mt{background:repeating-linear-gradient(45deg,#475569,#475569 6px,#334155 6px,#334155 12px); color:#fff; font-weight:700}
+  .slotbox .who{font-weight:800; font-size:12.5px} .slotbox .pp{font-size:10.5px; opacity:.92; line-height:1.2} .slotbox .add{font-size:19px; font-weight:800}
   /* ヘルプ（使い方の検索） */
   .helpbtn{background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.45);
     border-radius:20px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer}
@@ -164,6 +216,7 @@
     <button data-tab="attend">📅 出勤カレンダー</button>
     <button data-tab="workers">👷 従業員</button>
     <button data-tab="sites">📍 勤務管理</button>
+    <button data-tab="car">🚚 社用車</button>
     <button data-tab="holiday">🗓️ 休日設定</button>
     <button data-tab="leave">🏖️ 有給</button>
     <button data-tab="org">🏢 会社情報</button>
@@ -321,6 +374,38 @@
     </div>
   </section>
 
+  <!-- 社用車タブ（全職員の予定確認＋代理入力） -->
+  <section id="tab-car" class="hide">
+    <div class="card">
+      <div class="note" style="margin:0 0 12px; font-size:13px; color:var(--sub)">社用車（軽トラック・軽バン・ダンプ）の予定です。<b>全職員が入力側アプリでも確認</b>できます。ここでは管理者が<b>代理で予約・修正・削除</b>できます（利用者は職員から選択）。</div>
+      <div class="vcards" id="carCards"></div>
+      <div class="carbar">
+        <h2 id="carCalTitle">—</h2>
+        <div class="nav">
+          <button type="button" id="carPrev" aria-label="前の月">‹</button>
+          <button type="button" class="today" id="carToday">今日</button>
+          <button type="button" id="carNext" aria-label="次の月">›</button>
+        </div>
+      </div>
+      <div class="carfilters" id="carFilters"></div>
+      <div class="carcal">
+        <div class="ccal-grid" id="carCalWd"></div>
+        <div class="ccal-grid" id="carCalDays" style="margin-top:4px"></div>
+      </div>
+      <div class="carlegend">
+        <span><span class="sw" style="background:#2563eb"></span>軽トラック</span>
+        <span><span class="sw" style="background:#16a34a"></span>軽バン</span>
+        <span><span class="sw" style="background:#d97706"></span>ダンプ</span>
+        <span><span class="sw" style="background:repeating-linear-gradient(45deg,#475569,#475569 4px,#334155 4px,#334155 8px)"></span>車検・修理など</span>
+        <span>前＝午前／後＝午後／全＝終日　日をクリックで代理予約</span>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap">
+        <button class="act" id="carReserveBtn">➕ 代理で予約</button>
+        <button class="act" id="carMaintBtn" style="background:#475569">🔧 整備予定を登録</button>
+      </div>
+    </div>
+  </section>
+
   <!-- 休日設定タブ -->
   <section id="tab-holiday" class="hide">
     <div class="card">
@@ -464,6 +549,73 @@
     </div>
   </div>
 </div>
+
+<!-- 社用車：予約モーダル（管理＝代理入力：利用者を職員から選択） -->
+<div class="modal-ov" id="carReserveOv"><div class="modal">
+  <h3>➕ 社用車を代理で予約</h3>
+  <div class="mf"><label>車両</label><div class="vpick" id="rVeh"></div></div>
+  <div class="mf"><label>日付</label><input type="date" id="rDate"></div>
+  <div class="mf"><label>時間帯</label><div class="seg" id="rSlot">
+    <button type="button" data-slot="am" class="on">午前</button><button type="button" data-slot="pm">午後</button><button type="button" data-slot="all">終日</button>
+  </div></div>
+  <div class="mf"><label>利用者（職員）</label><select id="rUser"></select></div>
+  <div class="mf"><label>行き先・用途（任意）</label><input type="text" id="rPurpose" placeholder="例：◯◯現場へ資材運搬"></div>
+  <input type="hidden" id="rEdit">
+  <div class="mbtns">
+    <button type="button" class="del" id="rDelete" style="display:none">削除</button>
+    <button type="button" class="cancel" data-cclose>やめる</button>
+    <button type="button" class="save" id="rSave">予約する</button>
+  </div>
+</div></div>
+
+<!-- 社用車：整備予定モーダル -->
+<div class="modal-ov" id="carMaintOv"><div class="modal">
+  <h3>🔧 整備・車検・保険の予定</h3>
+  <div class="mf"><label>車両</label><div class="vpick" id="mVeh"></div></div>
+  <div class="mf"><label>種別</label><select id="mType">
+    <option>車検</option><option>定期点検</option><option>修理</option><option>オイル交換</option><option>タイヤ交換</option><option>保険更新</option><option>その他</option>
+  </select></div>
+  <div class="mf"><label>日付</label><input type="date" id="mDate"></div>
+  <div class="mf"><label>時間帯（車両が使えなくなる範囲）</label><div class="seg" id="mSlot">
+    <button type="button" data-slot="all" class="on">終日</button><button type="button" data-slot="am">午前</button><button type="button" data-slot="pm">午後</button>
+  </div></div>
+  <div class="mf"><label>メモ（工場名・費用など 任意）</label><textarea id="mNote" placeholder="例：◯◯自動車で車検。代車あり"></textarea></div>
+  <input type="hidden" id="mEdit">
+  <div class="mbtns">
+    <button type="button" class="del" id="mDelete" style="display:none">削除</button>
+    <button type="button" class="cancel" data-cclose>やめる</button>
+    <button type="button" class="save" id="mSave">登録する</button>
+  </div>
+</div></div>
+
+<!-- 社用車：日別パネル -->
+<div class="modal-ov" id="carDayOv"><div class="modal">
+  <h3 id="carDayTitle">—</h3>
+  <table class="dayt"><thead><tr><th>車両</th><th>午前</th><th>午後</th></tr></thead><tbody id="carDayBody"></tbody></table>
+  <div class="mbtns" style="margin-top:14px">
+    <button type="button" class="cancel" data-cclose>閉じる</button>
+    <button type="button" class="save" id="carDayAddMaint" style="background:#475569">🔧 この日に整備予定</button>
+  </div>
+</div></div>
+
+<!-- 社用車：車両情報モーダル -->
+<div class="modal-ov" id="carVehOv"><div class="modal">
+  <h3 id="vehTitle">⚙️ 車両情報</h3>
+  <div class="mf"><label>ナンバー（任意）</label><input type="text" id="vPlate" placeholder="例：宮城 480 あ 12-34"></div>
+  <div class="mf"><label>車検満了日</label><input type="date" id="vShaken"></div>
+  <div class="mf"><label>自動車保険</label><div class="seg" id="vIns">
+    <button type="button" data-ins="加入" class="on">加入</button><button type="button" data-ins="未加入">未加入</button>
+  </div></div>
+  <div class="mf"><label>保険会社（任意）</label><input type="text" id="vInsCo" placeholder="例：◯◯損保"></div>
+  <div class="mf"><label>証券番号（任意）</label><input type="text" id="vInsNo" placeholder="例：1234-5678"></div>
+  <div class="mf"><label>保険満期日（任意）</label><input type="date" id="vInsExp"></div>
+  <div class="mf"><label>メモ（任意）</label><textarea id="vNote" placeholder="例：次回オイル交換は◯月"></textarea></div>
+  <input type="hidden" id="vKey">
+  <div class="mbtns">
+    <button type="button" class="cancel" data-cclose>やめる</button>
+    <button type="button" class="save" id="vSave">保存する</button>
+  </div>
+</div></div>
 
 <div class="toast" id="toast"></div>
 
@@ -730,6 +882,136 @@
   }
   const ref=p=>db.ref(dbRoot+'/'+p);
 
+  // ========================================================================
+  //  社用車（管理：全職員の予定確認＋代理入力。kintai/carEntries・carVehicles）
+  // ========================================================================
+  const CAR_VEHICLES=(CFG.vehicles&&CFG.vehicles.length)?CFG.vehicles:[
+    { key:'truck', name:'軽トラック', icon:'🛻', color:'#2563eb' },
+    { key:'van',   name:'軽バン',     icon:'🚐', color:'#16a34a' },
+    { key:'dump',  name:'ダンプ',     icon:'🚛', color:'#d97706' }
+  ];
+  const CVMAP={}; CAR_VEHICLES.forEach(v=>CVMAP[v.key]=v);
+  let carEntries={}, carVehicles={}, carFilter={}, carCalMonth=null, carDayDate=null;
+  CAR_VEHICLES.forEach(v=>carFilter[v.key]=true);
+  let rSlot='am', rVeh='', mSlot='all', mVeh='', vInsSt='加入';
+  const cz2=x=>String(x).padStart(2,'0');
+  function cParse(s){ const p=String(s||'').split('-'); return new Date(+p[0],(+p[1]||1)-1,+p[2]||1); }
+  function cymd(d){ return d.getFullYear()+'-'+cz2(d.getMonth()+1)+'-'+cz2(d.getDate()); }
+  function cToday(){ return cymd(new Date()); }
+  function cDaysUntil(s){ if(!s) return null; const t=new Date(); t.setHours(0,0,0,0); return Math.round((cParse(s)-t)/86400000); }
+  function cFmtJ(s){ const d=cParse(s), w=['日','月','火','水','木','金','土'][d.getDay()]; return (d.getMonth()+1)+'月'+d.getDate()+'日('+w+')'; }
+  function cFmtDot(s){ const d=cParse(s); return (d.getMonth()+1)+'/'+d.getDate(); }
+  function cSlots(sl){ return sl==='all'?['am','pm']:[sl]; }
+  function cEntriesFor(veh,date){ const r=[]; for(const k in carEntries){ const e=carEntries[k]; if(e&&e.vehicle===veh&&e.date===date) r.push(Object.assign({id:k},e)); } return r; }
+  function cOccupied(veh,date,slot,exceptId){ const want=cSlots(slot), list=cEntriesFor(veh,date);
+    for(const e of list){ if(e.id===exceptId) continue; const have=cSlots(e.slot); for(const w of want){ if(have.indexOf(w)>=0) return e; } } return null; }
+  function carWrite(id,obj){ if(!db){ toast('サーバー未接続です','err'); return Promise.reject(); } return id?ref('carEntries/'+id).update(obj):ref('carEntries').push(obj); }
+  function activeWorkerNames(){ return Object.values(workers).filter(w=>w&&w.active!==false).map(w=>w.name).sort((a,b)=>(a||'').localeCompare(b||'','ja')); }
+
+  function carShakenInfo(v){ const du=v&&v.shaken?cDaysUntil(v.shaken):null; if(du==null) return {cls:'mut',txt:'未登録'};
+    if(du<0) return {cls:'bad',txt:'期限切れ'}; if(du<=30) return {cls:'bad',txt:'あと'+du+'日'}; if(du<=60) return {cls:'warn',txt:'あと'+du+'日'}; return {cls:'ok',txt:'あと'+du+'日'}; }
+  function carInsInfo(v){ if(!v||v.ins_status==='未加入') return {cls:'bad',txt:'未加入'}; const du=cDaysUntil(v.ins_exp);
+    if(v.ins_exp&&du!=null){ if(du<0) return {cls:'bad',txt:'満期切れ'}; if(du<=30) return {cls:'warn',txt:'あと'+du+'日'}; } return {cls:'ok',txt:'加入中'}; }
+  function carNextMaint(key){ let best=null; const today=cToday(); for(const k in carEntries){ const e=carEntries[k];
+    if(!e||e.kind!=='maint'||e.vehicle!==key) continue; if(e.date>=today&&(!best||e.date<best.date)) best=e; } return best; }
+  function renderCarCards(){ const box=$('carCards'); if(!box) return; box.innerHTML='';
+    CAR_VEHICLES.forEach(vd=>{ const v=carVehicles[vd.key]||{}, sh=carShakenInfo(v), ins=carInsInfo(v), nm=carNextMaint(vd.key);
+      const el=document.createElement('div'); el.className='vcard';
+      el.innerHTML='<div class="vh"><span class="ic">'+vd.icon+'</span><span class="dot" style="background:'+vd.color+'"></span>'+esc(vd.name)+'<button class="cog" data-veh="'+vd.key+'">⚙️</button></div>'+
+        '<div class="vrow"><span class="lbl">車検</span>'+(v.shaken?'<span class="val">'+cFmtDot(v.shaken)+'</span>':'')+'<span class="pill '+sh.cls+'">'+sh.txt+'</span></div>'+
+        '<div class="vrow"><span class="lbl">保険</span>'+(v.ins_company?'<span class="val">'+esc(v.ins_company)+'</span>':'')+'<span class="pill '+ins.cls+'">'+ins.txt+'</span></div>'+
+        '<div class="vrow"><span class="lbl">次の整備</span><span class="val" style="color:'+(nm?'#334155':'#94a3b8')+'">'+(nm?(cFmtDot(nm.date)+'　'+esc(nm.mtype||'整備')):'なし')+'</span></div>'+
+        (v.note?'<div class="vrow"><span class="lbl">メモ</span><span class="val" style="font-weight:600;color:var(--sub)">'+esc(v.note)+'</span></div>':'');
+      box.appendChild(el); });
+    box.querySelectorAll('[data-veh]').forEach(b=> b.onclick=()=>openVehModal(b.dataset.veh)); }
+  function renderCarFilters(){ const box=$('carFilters'); if(!box) return; box.innerHTML='';
+    CAR_VEHICLES.forEach(vd=>{ const l=document.createElement('label'); l.innerHTML='<input type="checkbox" '+(carFilter[vd.key]?'checked':'')+' data-f="'+vd.key+'"> '+vd.icon+' '+esc(vd.name); box.appendChild(l); });
+    box.querySelectorAll('[data-f]').forEach(c=> c.onchange=()=>{ carFilter[c.dataset.f]=c.checked; renderCarCal(); }); }
+  const CWD=['日','月','火','水','木','金','土'];
+  function renderCarCal(){ if(!$('carCalDays')) return;
+    if(!carCalMonth){ carCalMonth=new Date(); carCalMonth.setDate(1); carCalMonth.setHours(0,0,0,0); }
+    $('carCalTitle').textContent=carCalMonth.getFullYear()+'年 '+(carCalMonth.getMonth()+1)+'月';
+    const wd=$('carCalWd'); if(!wd.childNodes.length){ CWD.forEach((w,i)=>{ const d=document.createElement('div'); d.className='ccal-wd'+(i===0?' sun':(i===6?' sat':'')); d.textContent=w; wd.appendChild(d); }); }
+    const y=carCalMonth.getFullYear(), m=carCalMonth.getMonth(), start=new Date(y,m,1).getDay(), dim=new Date(y,m+1,0).getDate();
+    const grid=$('carCalDays'); grid.innerHTML='';
+    for(let i=0;i<start;i++){ const e=document.createElement('div'); e.className='ccell empty'; grid.appendChild(e); }
+    const today=cToday();
+    for(let d=1; d<=dim; d++){ const ds=y+'-'+cz2(m+1)+'-'+cz2(d), dow=new Date(y,m,d).getDay();
+      const cell=document.createElement('div'); cell.className='ccell'+(dow===0?' sun':(dow===6?' sat':''))+(ds===today?' today':'');
+      let html='<div class="dn">'+d+'</div>'; const list=[];
+      for(const k in carEntries){ const en=carEntries[k]; if(en&&en.date===ds&&carFilter[en.vehicle]) list.push(en); }
+      list.sort((a,b)=>{ const o={am:0,all:1,pm:2}; return (CAR_VEHICLES.findIndex(v=>v.key===a.vehicle)-CAR_VEHICLES.findIndex(v=>v.key===b.vehicle))||(o[a.slot]-o[b.slot]); });
+      list.slice(0,3).forEach(en=>{ const vd=CVMAP[en.vehicle]||{color:'#64748b',icon:'🚗'}, sl=en.slot==='am'?'前':(en.slot==='pm'?'後':'全');
+        if(en.kind==='maint') html+='<div class="cchip maint"><span class="sl">'+sl+'</span>🔧'+esc(en.mtype||'整備')+'</div>';
+        else html+='<div class="cchip" style="background:'+vd.color+'"><span class="sl">'+sl+'</span>'+vd.icon+esc(en.user||'')+'</div>'; });
+      if(list.length>3) html+='<div class="cchip more">＋'+(list.length-3)+'件</div>';
+      cell.innerHTML=html; cell.onclick=(x=>()=>openCarDay(x))(ds); grid.appendChild(cell); } }
+  function renderCar(){ renderCarCards(); renderCarFilters(); renderCarCal(); if($('carDayOv').classList.contains('show')&&carDayDate) fillCarDay(carDayDate); }
+  function openCarDay(ds){ carDayDate=ds; fillCarDay(ds); cShow($('carDayOv')); }
+  function fillCarDay(ds){ $('carDayTitle').textContent=cFmtJ(ds); const tb=$('carDayBody'); tb.innerHTML='';
+    CAR_VEHICLES.forEach(vd=>{ const tr=document.createElement('tr');
+      const td0=document.createElement('td'); td0.innerHTML='<div class="vname"><span class="ic">'+vd.icon+'</span>'+esc(vd.name)+'</div>'; tr.appendChild(td0);
+      tr.appendChild(carSlotCell(vd,ds,'am')); tr.appendChild(carSlotCell(vd,ds,'pm')); tb.appendChild(tr); }); }
+  function carSlotCell(vd,ds,slot){ const td=document.createElement('td'); const occ=cOccupied(vd.key,ds,slot); const box=document.createElement('div');
+    if(occ){ if(occ.kind==='maint'){ box.className='slotbox mt'; box.innerHTML='<div class="who">🔧'+esc(occ.mtype||'整備')+'</div>'+(occ.note?'<div class="pp">'+esc(occ.note)+'</div>':'<div class="pp">使用不可</div>'); box.onclick=()=>openMaintModal(occ); }
+      else { box.className='slotbox taken'; box.style.background=(CVMAP[vd.key]||{}).color||'#2563eb'; box.innerHTML='<div class="who">'+esc(occ.user||'')+'</div>'+(occ.purpose?'<div class="pp">'+esc(occ.purpose)+'</div>':'')+(occ.slot==='all'?'<div class="pp">終日</div>':''); box.onclick=()=>openReserveModal(occ); } }
+    else { box.className='slotbox free'; box.innerHTML='<div class="add">＋</div><div>空き</div>'; box.onclick=()=>openReserveModal(null,{vehicle:vd.key,date:ds,slot:slot}); }
+    td.appendChild(box); return td; }
+  function renderVpick(id, selKey, cb){ const box=$(id); box.innerHTML='';
+    CAR_VEHICLES.forEach(vd=>{ const b=document.createElement('button'); b.type='button'; b.innerHTML='<span class="ic">'+vd.icon+'</span>'+esc(vd.name);
+      if(vd.key===selKey){ b.className='on'; b.style.borderColor=vd.color; b.style.color=vd.color; }
+      b.onclick=()=>{ cb(vd.key); renderVpick(id,vd.key,cb); }; box.appendChild(b); }); }
+  function setSeg(id,val,cb,attr){ attr=attr||'slot'; const box=$(id);
+    box.querySelectorAll('button').forEach(b=>{ const v=b.getAttribute('data-'+attr); b.classList.toggle('on',v===val);
+      b.onclick=()=>{ box.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); cb(v); }; }); }
+  function fillUserSelect(sel){ const names=activeWorkerNames(); const cur=$('rUser').value;
+    $('rUser').innerHTML='<option value="">― 利用者を選択 ―</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+    if(sel!=null){ if(sel&&names.indexOf(sel)<0){ $('rUser').insertAdjacentHTML('beforeend','<option value="'+esc(sel)+'">'+esc(sel)+'（登録外）</option>'); } $('rUser').value=sel; }
+    else $('rUser').value=cur; }
+  function openReserveModal(entry, pre){
+    if(entry){ rVeh=entry.vehicle; rSlot=entry.slot; $('rDate').value=entry.date; fillUserSelect(entry.user||''); $('rPurpose').value=entry.purpose||''; $('rEdit').value=entry.id; $('rDelete').style.display=''; $('rSave').textContent='変更する'; }
+    else { pre=pre||{}; rVeh=pre.vehicle||CAR_VEHICLES[0].key; rSlot=pre.slot||'am'; $('rDate').value=pre.date||carDayDate||cToday(); fillUserSelect(''); $('rPurpose').value=''; $('rEdit').value=''; $('rDelete').style.display='none'; $('rSave').textContent='予約する'; }
+    renderVpick('rVeh', rVeh, k=>rVeh=k); setSeg('rSlot', rSlot, s=>rSlot=s); cShow($('carReserveOv')); }
+  function saveReserve(){ const date=$('rDate').value, user=$('rUser').value.trim(), purpose=$('rPurpose').value.trim(), id=$('rEdit').value;
+    if(!date){ toast('日付を選んでください','err'); return; } if(!user){ toast('利用者を選んでください','err'); return; }
+    const occ=cOccupied(rVeh,date,rSlot,id||null); if(occ){ toast('その枠は'+(occ.kind==='maint'?(occ.mtype+'の予定'):(occ.user+'さんの予約'))+'と重なります','err'); return; }
+    carWrite(id||null,{ kind:'reserve', vehicle:rVeh, date, slot:rSlot, user, purpose:purpose||null, byAdmin:true, createdAt:Date.now() })
+      .then(()=>{ cHideAll(); toast(id?'予約を変更しました':'代理で予約しました','ok'); }).catch(()=>toast('保存に失敗しました','err')); }
+  function openMaintModal(entry, pre){
+    if(entry){ mVeh=entry.vehicle; mSlot=entry.slot||'all'; $('mType').value=entry.mtype||'車検'; $('mDate').value=entry.date; $('mNote').value=entry.note||''; $('mEdit').value=entry.id; $('mDelete').style.display=''; $('mSave').textContent='変更する'; }
+    else { pre=pre||{}; mVeh=pre.vehicle||CAR_VEHICLES[0].key; mSlot='all'; $('mType').value='車検'; $('mDate').value=pre.date||carDayDate||cToday(); $('mNote').value=''; $('mEdit').value=''; $('mDelete').style.display='none'; $('mSave').textContent='登録する'; }
+    renderVpick('mVeh', mVeh, k=>mVeh=k); setSeg('mSlot', mSlot, s=>mSlot=s); cShow($('carMaintOv')); }
+  function saveMaint(){ const date=$('mDate').value, mtype=$('mType').value, note=$('mNote').value.trim(), id=$('mEdit').value;
+    if(!date){ toast('日付を選んでください','err'); return; }
+    const occ=cOccupied(mVeh,date,mSlot,id||null); if(occ){ toast('その枠は'+(occ.kind==='maint'?(occ.mtype+'の予定'):(occ.user+'さんの予約'))+'と重なります','err'); return; }
+    carWrite(id||null,{ kind:'maint', vehicle:mVeh, date, slot:mSlot, mtype, note:note||null, byAdmin:true, createdAt:Date.now() })
+      .then(()=>{ cHideAll(); toast(id?'整備予定を変更しました':'整備予定を登録しました','ok'); }).catch(()=>toast('保存に失敗しました','err')); }
+  function openVehModal(key){ const vd=CVMAP[key], v=carVehicles[key]||{}; $('vehTitle').textContent='⚙️ '+vd.icon+' '+vd.name;
+    $('vKey').value=key; $('vPlate').value=v.plate||''; $('vShaken').value=v.shaken||''; vInsSt=v.ins_status||'加入'; $('vInsCo').value=v.ins_company||''; $('vInsNo').value=v.ins_no||''; $('vInsExp').value=v.ins_exp||''; $('vNote').value=v.note||'';
+    setSeg('vIns', vInsSt, s=>vInsSt=s, 'ins'); cShow($('carVehOv')); }
+  function saveVeh(){ const key=$('vKey').value; if(!db){ toast('サーバー未接続です','err'); return; }
+    ref('carVehicles/'+key).set({ plate:$('vPlate').value.trim()||null, shaken:$('vShaken').value||null, ins_status:vInsSt, ins_company:$('vInsCo').value.trim()||null, ins_no:$('vInsNo').value.trim()||null, ins_exp:$('vInsExp').value||null, note:$('vNote').value.trim()||null, updatedAt:Date.now() })
+      .then(()=>{ cHideAll(); toast('車両情報を保存しました','ok'); }).catch(()=>toast('保存に失敗しました','err')); }
+  function carDelete(){ const id=$('rEdit').value; if(id&&confirm('この予約を削除しますか？')) ref('carEntries/'+id).remove().then(()=>{ cHideAll(); toast('削除しました','ok'); }); }
+  function maintDelete(){ const id=$('mEdit').value; if(id&&confirm('この整備予定を削除しますか？')) ref('carEntries/'+id).remove().then(()=>{ cHideAll(); toast('削除しました','ok'); }); }
+  function cShow(ov){ ov.classList.add('show'); }
+  function cHideAll(){ ['carReserveOv','carMaintOv','carDayOv','carVehOv'].forEach(id=> $(id).classList.remove('show')); }
+  function bindCar(){
+    document.querySelectorAll('#carReserveOv [data-cclose],#carMaintOv [data-cclose],#carDayOv [data-cclose],#carVehOv [data-cclose]').forEach(b=> b.onclick=()=> b.closest('.modal-ov').classList.remove('show'));
+    ['carReserveOv','carMaintOv','carDayOv','carVehOv'].forEach(id=>{ const ov=$(id); ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('show'); }); });
+    $('rSave').onclick=saveReserve; $('rDelete').onclick=carDelete; $('mSave').onclick=saveMaint; $('mDelete').onclick=maintDelete; $('vSave').onclick=saveVeh;
+    $('carDayAddMaint').onclick=()=>openMaintModal(null,{date:carDayDate});
+    $('carReserveBtn').onclick=()=>openReserveModal(null,{date:carDayDate||cToday()});
+    $('carMaintBtn').onclick=()=>openMaintModal(null,{date:carDayDate||cToday()});
+    $('carPrev').onclick=()=>{ carCalMonth.setMonth(carCalMonth.getMonth()-1); renderCarCal(); };
+    $('carNext').onclick=()=>{ carCalMonth.setMonth(carCalMonth.getMonth()+1); renderCarCal(); };
+    $('carToday').onclick=()=>{ carCalMonth=new Date(); carCalMonth.setDate(1); carCalMonth.setHours(0,0,0,0); renderCarCal(); };
+  }
+  function subscribeCar(){
+    ref('carEntries').on('value', s=>{ carEntries=s.val()||{}; if(!$('tab-car').classList.contains('hide')) renderCar(); });
+    ref('carVehicles').on('value', s=>{ carVehicles=s.val()||{}; if(!$('tab-car').classList.contains('hide')) renderCarCards(); });
+  }
+
   async function startApp(){
     $('app').classList.remove('hide');
     bindHelp();
@@ -739,12 +1021,13 @@
     if(ok==='authfail'){ toast('認証に接続できませんでした（Firebaseで匿名ログインの有効化が必要です）','err'); return; }
     if(!ok){ toast('Firebase未設定です（config.js）','err'); return; }
     setThisMonth();
-    bindTabs(); bindFilters(); bindMasters(); bindEditModal(); bindOrg(); bindAttend(); bindLeaveModal(); $('exportBtn').onclick=exportExcel;
+    bindTabs(); bindFilters(); bindMasters(); bindEditModal(); bindOrg(); bindAttend(); bindLeaveModal(); bindCar(); $('exportBtn').onclick=exportExcel;
     ref('workers').on('value',s=>{ workers=s.val()||{}; renderWorkers(); fillWorkerFilter(); fillAtWorker(); renderAll(); renderLeave(); renderAttend(); });
     ref('sites').on('value',s=>{ sites=s.val()||{}; renderSites(); fillSiteFilter(); });
     ref('records').on('value',s=>{ records=s.val()||{}; renderAll(); renderAttend(); });
     ref('leaves').on('value',s=>{ leaves=s.val()||{}; renderLeave(); renderAttend(); });
     ref('holidays').on('value',s=>{ holidays=s.val()||{}; renderHolidayCal(); renderAttend(); });
+    subscribeCar(); // 社用車の予約・車両情報（職員側と共有）
   }
 
   // ---------- タブ ----------
@@ -753,9 +1036,10 @@
       b.onclick=()=>{
         document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
         b.classList.add('on');
-        ['summary','records','attend','workers','sites','holiday','leave','org'].forEach(t=>$('tab-'+t).classList.add('hide'));
+        ['summary','records','attend','workers','sites','car','holiday','leave','org'].forEach(t=>$('tab-'+t).classList.add('hide'));
         $('tab-'+b.dataset.tab).classList.remove('hide');
-        $('filterCard').style.display=(b.dataset.tab==='workers'||b.dataset.tab==='sites'||b.dataset.tab==='leave'||b.dataset.tab==='org'||b.dataset.tab==='attend'||b.dataset.tab==='holiday')?'none':'';
+        $('filterCard').style.display=(b.dataset.tab==='workers'||b.dataset.tab==='sites'||b.dataset.tab==='car'||b.dataset.tab==='leave'||b.dataset.tab==='org'||b.dataset.tab==='attend'||b.dataset.tab==='holiday')?'none':'';
+        if(b.dataset.tab==='car') renderCar();
       };
     });
   }
