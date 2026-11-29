@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>社用車よやく帳</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --brand:#1e3a8a; --brand2:#2563eb; --ink:#13203a; --sub:#64748b;
+    --line:#e3e8f0; --bg:#eef2f8; --card:#ffffff; --ok:#16a34a; --warn:#d97706; --bad:#dc2626;
+    --am:#dbeafe; --pm:#fef3c7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:-apple-system,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%}
+  .wrap{max-width:880px; margin:0 auto; padding:0 12px 60px}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand2)); color:#fff; padding:14px 16px calc(14px + env(safe-area-inset-bottom,0));
+    position:sticky; top:0; z-index:40; box-shadow:0 2px 10px rgba(0,0,0,.12)}
+  .hd-in{max-width:880px; margin:0 auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  header h1{font-size:19px; margin:0; font-weight:800; letter-spacing:.02em; display:flex; align-items:center; gap:7px}
+  .hd-btns{margin-left:auto; display:flex; gap:7px; flex-wrap:wrap}
+  .hd-btns button{background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.35);
+    border-radius:10px; padding:8px 11px; font-size:13px; font-weight:700; cursor:pointer}
+  .hd-btns button.prim{background:#fff; color:var(--brand)}
+  .mode{font-size:12px; font-weight:700; background:rgba(255,255,255,.2); border-radius:999px; padding:3px 10px}
+
+  .notice{background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:12px;
+    padding:9px 12px; font-size:12.5px; margin:12px 0; display:flex; align-items:center; gap:8px; justify-content:space-between}
+  .notice button{background:#fff; border:1px solid #fdba74; color:#9a3412; border-radius:8px; padding:5px 9px; font-size:12px; font-weight:700; cursor:pointer}
+
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin:14px 0}
+  .vcard{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 14px; box-shadow:0 1px 3px rgba(20,32,58,.05)}
+  .vcard .vh{display:flex; align-items:center; gap:9px; font-weight:800; font-size:16px}
+  .vcard .vh .dot{width:12px; height:12px; border-radius:50%}
+  .vcard .vh .ic{font-size:22px}
+  .vcard .vh .settings{margin-left:auto; background:#f1f5f9; border:0; border-radius:8px; width:30px; height:30px; font-size:15px; cursor:pointer; color:var(--sub)}
+  .vrow{display:flex; align-items:center; gap:7px; font-size:13px; margin-top:9px; line-height:1.3}
+  .vrow .lbl{color:var(--sub); min-width:48px; font-weight:700}
+  .vrow .val{font-weight:700}
+  .pill{font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; white-space:nowrap}
+  .pill.ok{background:#dcfce7; color:#166534}
+  .pill.warn{background:#ffedd5; color:#9a3412}
+  .pill.bad{background:#fee2e2; color:#991b1b}
+  .pill.mut{background:#eef2f7; color:#64748b}
+
+  .calbar{display:flex; align-items:center; gap:8px; margin:16px 0 8px}
+  .calbar h2{font-size:18px; margin:0; font-weight:800}
+  .calbar .nav{margin-left:auto; display:flex; gap:6px; align-items:center}
+  .calbar .nav button{background:#fff; border:1px solid var(--line); border-radius:10px; width:40px; height:40px; font-size:20px; cursor:pointer; color:var(--brand); font-weight:800}
+  .calbar .nav .today{width:auto; padding:0 12px; font-size:13px}
+  .filters{display:flex; gap:7px; flex-wrap:wrap; margin:0 0 10px}
+  .filters label{display:flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 11px; font-size:13px; font-weight:700; cursor:pointer; user-select:none}
+  .filters input{accent-color:var(--brand2)}
+
+  .cal{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:10px; box-shadow:0 1px 3px rgba(20,32,58,.05)}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px}
+  .cal-wd{text-align:center; font-size:12.5px; font-weight:800; color:var(--sub); padding:4px 0}
+  .cal-wd.sun{color:var(--bad)} .cal-wd.sat{color:var(--brand2)}
+  .cal-cell{min-height:76px; border:1px solid #eef1f6; border-radius:10px; padding:4px; background:#fafbfd; cursor:pointer; display:flex; flex-direction:column; gap:2px; overflow:hidden}
+  .cal-cell.empty{background:transparent; border:0; cursor:default}
+  .cal-cell.today{box-shadow:inset 0 0 0 2px var(--brand2)}
+  .cal-cell .dn{font-size:14px; font-weight:800; line-height:1}
+  .cal-cell.sun .dn{color:var(--bad)} .cal-cell.sat .dn{color:var(--brand2)}
+  .cal-cell.hol .dn{color:var(--bad)}
+  .chip{font-size:10.5px; font-weight:800; border-radius:6px; padding:2px 4px; color:#fff; line-height:1.25;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:3px}
+  .chip .sl{background:rgba(255,255,255,.3); border-radius:4px; padding:0 3px; font-size:9px}
+  .chip.maint{background:repeating-linear-gradient(45deg,#475569,#475569 5px,#334155 5px,#334155 10px)}
+  .chip.more{background:#eef2f7; color:var(--sub); justify-content:center}
+
+  .legend{display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--sub); margin:10px 2px 0}
+  .legend span{display:flex; align-items:center; gap:5px}
+  .legend .sw{width:12px; height:12px; border-radius:4px}
+
+  /* modal */
+  .ov{position:fixed; inset:0; background:rgba(15,23,42,.5); display:none; align-items:flex-end; justify-content:center; z-index:60; padding:0}
+  .ov.show{display:flex}
+  @media(min-width:560px){ .ov{align-items:center; padding:16px} }
+  .modal{background:#fff; width:100%; max-width:560px; max-height:92vh; overflow:auto; border-radius:18px 18px 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom,0))}
+  @media(min-width:560px){ .modal{border-radius:18px} }
+  .modal h3{margin:0 0 14px; font-size:18px; display:flex; align-items:center; gap:8px}
+  .modal h3 .x{margin-left:auto; background:#f1f5f9; border:0; border-radius:9px; width:34px; height:34px; font-size:17px; cursor:pointer; color:var(--sub)}
+  .mf{margin-bottom:13px}
+  .mf label{display:block; font-size:13px; font-weight:800; color:var(--sub); margin-bottom:5px}
+  .mf input,.mf select,.mf textarea{width:100%; border:1.5px solid var(--line); border-radius:11px; padding:11px 12px; font-size:16px; font-family:inherit; background:#fff; color:var(--ink)}
+  .mf textarea{min-height:64px; resize:vertical}
+  .seg{display:flex; gap:7px}
+  .seg button{flex:1; border:1.5px solid var(--line); background:#fff; border-radius:11px; padding:11px 6px; font-size:14px; font-weight:800; cursor:pointer; color:var(--ink)}
+  .seg button.on{background:var(--brand2); border-color:var(--brand2); color:#fff}
+  .vpick{display:flex; gap:7px}
+  .vpick button{flex:1; border:1.5px solid var(--line); background:#fff; border-radius:11px; padding:10px 4px; font-size:13px; font-weight:800; cursor:pointer; color:var(--ink); display:flex; flex-direction:column; align-items:center; gap:3px}
+  .vpick button .ic{font-size:20px}
+  .vpick button.on{border-width:2px}
+  .mbtns{display:flex; gap:10px; margin-top:6px}
+  .mbtns button{flex:1; border:0; border-radius:12px; padding:13px; font-size:15px; font-weight:800; cursor:pointer}
+  .mbtns .save{background:var(--brand2); color:#fff}
+  .mbtns .cancel{background:#eef2f7; color:var(--ink)}
+  .mbtns .del{background:#fee2e2; color:#991b1b; flex:0 0 auto; padding:13px 16px}
+
+  /* day panel */
+  .dayt{width:100%; border-collapse:separate; border-spacing:0 0}
+  .dayt th,.dayt td{padding:7px 6px; text-align:left; vertical-align:top}
+  .dayt thead th{font-size:12px; color:var(--sub); border-bottom:2px solid var(--line); text-align:center}
+  .dayt thead th:first-child{text-align:left}
+  .dayt tbody td{border-bottom:1px solid #eef1f6}
+  .vname{font-weight:800; font-size:13.5px; display:flex; align-items:center; gap:6px; white-space:nowrap}
+  .vname .ic{font-size:18px}
+  .slotcell{text-align:center}
+  .slotbox{border-radius:10px; padding:7px 6px; font-size:12.5px; min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; cursor:pointer}
+  .slotbox.free{background:#f1f5f9; color:var(--sub); border:1.5px dashed #cbd5e1}
+  .slotbox.taken{color:#fff; font-weight:700}
+  .slotbox.mt{background:repeating-linear-gradient(45deg,#475569,#475569 6px,#334155 6px,#334155 12px); color:#fff; font-weight:700}
+  .slotbox .who{font-weight:800; font-size:13px}
+  .slotbox .pp{font-size:11px; opacity:.92; line-height:1.2}
+  .slotbox .add{font-size:20px; font-weight:800}
+
+  .help h4{margin:14px 0 4px; font-size:14px}
+  .help p{margin:0 0 6px; font-size:13px; color:#334155; line-height:1.6}
+  .toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px); background:#13203a; color:#fff;
+    padding:11px 18px; border-radius:12px; font-size:14px; font-weight:700; opacity:0; transition:.25s; z-index:90; pointer-events:none; max-width:90vw; text-align:center}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  .toast.err{background:#991b1b} .toast.ok{background:#166534}
+  .muted{color:var(--sub); font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd-in">
+    <h1>🚚 社用車よやく帳</h1>
+    <span class="mode" id="modeTag"></span>
+    <div class="hd-btns">
+      <button class="prim" id="btnReserve">➕ 予約</button>
+      <button id="btnMaint">🔧 整備予定</button>
+      <button id="btnHelp">❓</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="cards" id="statusCards"></div>
+
+  <div class="calbar">
+    <h2 id="calTitle">—</h2>
+    <div class="nav">
+      <button id="calPrev" aria-label="前の月">‹</button>
+      <button class="today" id="calToday">今日</button>
+      <button id="calNext" aria-label="次の月">›</button>
+    </div>
+  </div>
+  <div class="filters" id="filters"></div>
+
+  <div class="cal">
+    <div class="cal-grid" id="calWd"></div>
+    <div class="cal-grid" id="calDays" style="margin-top:4px"></div>
+  </div>
+
+  <div class="legend">
+    <span><span class="sw" style="background:#2563eb"></span>軽トラック</span>
+    <span><span class="sw" style="background:#16a34a"></span>軽バン</span>
+    <span><span class="sw" style="background:#d97706"></span>ダンプ</span>
+    <span><span class="sw" style="background:repeating-linear-gradient(45deg,#475569,#475569 4px,#334155 4px,#334155 8px)"></span>車検・修理など</span>
+    <span>午前＝<b>前</b>／午後＝<b>後</b>／終日＝<b>全</b>　日をタップで予約</span>
+  </div>
+</div>
+
+<!-- 予約モーダル -->
+<div class="ov" id="ovReserve"><div class="modal">
+  <h3>➕ 車両を予約<button class="x" data-close>✕</button></h3>
+  <div class="mf"><label>車両</label><div class="vpick" id="rVeh"></div></div>
+  <div class="mf"><label>日付</label><input type="date" id="rDate"></div>
+  <div class="mf"><label>時間帯</label><div class="seg" id="rSlot">
+    <button data-slot="am" class="on">午前</button><button data-slot="pm">午後</button><button data-slot="all">終日</button>
+  </div></div>
+  <div class="mf"><label>利用者名</label><input type="text" id="rUser" placeholder="例：佐藤" autocomplete="off"></div>
+  <div class="mf"><label>行き先・用途（任意）</label><input type="text" id="rPurpose" placeholder="例：◯◯現場へ資材運搬"></div>
+  <input type="hidden" id="rEdit">
+  <div class="mbtns">
+    <button class="del" id="rDelete" hidden>削除</button>
+    <button class="cancel" data-close>やめる</button>
+    <button class="save" id="rSave">予約する</button>
+  </div>
+</div></div>
+
+<!-- 整備予定モーダル -->
+<div class="ov" id="ovMaint"><div class="modal">
+  <h3>🔧 整備・車検・保険の予定<button class="x" data-close>✕</button></h3>
+  <div class="mf"><label>車両</label><div class="vpick" id="mVeh"></div></div>
+  <div class="mf"><label>種別</label><select id="mType">
+    <option>車検</option><option>定期点検</option><option>修理</option><option>オイル交換</option><option>タイヤ交換</option><option>保険更新</option><option>その他</option>
+  </select></div>
+  <div class="mf"><label>日付</label><input type="date" id="mDate"></div>
+  <div class="mf"><label>時間帯（車両が使えなくなる範囲）</label><div class="seg" id="mSlot">
+    <button data-slot="all" class="on">終日</button><button data-slot="am">午前</button><button data-slot="pm">午後</button>
+  </div></div>
+  <div class="mf"><label>メモ（工場名・費用など 任意）</label><textarea id="mNote" placeholder="例：◯◯自動車で車検。代車あり"></textarea></div>
+  <input type="hidden" id="mEdit">
+  <div class="mbtns">
+    <button class="del" id="mDelete" hidden>削除</button>
+    <button class="cancel" data-close>やめる</button>
+    <button class="save" id="mSave">登録する</button>
+  </div>
+</div></div>
+
+<!-- 日別パネル -->
+<div class="ov" id="ovDay"><div class="modal">
+  <h3 id="dayTitle">—<button class="x" data-close>✕</button></h3>
+  <table class="dayt"><thead><tr><th>車両</th><th>午前</th><th>午後</th></tr></thead>
+    <tbody id="dayBody"></tbody></table>
+  <div class="mbtns" style="margin-top:14px">
+    <button class="cancel" data-close>閉じる</button>
+    <button class="save" id="dayAddMaint" style="background:#475569">🔧 この日に整備予定</button>
+  </div>
+</div></div>
+
+<!-- 車両情報モーダル -->
+<div class="ov" id="ovVeh"><div class="modal">
+  <h3 id="vehTitle">⚙️ 車両情報<button class="x" data-close>✕</button></h3>
+  <div class="mf"><label>ナンバー（任意）</label><input type="text" id="vPlate" placeholder="例：宮城 480 あ 12-34"></div>
+  <div class="mf"><label>車検満了日</label><input type="date" id="vShaken"></div>
+  <div class="mf"><label>自動車保険</label><div class="seg" id="vIns">
+    <button data-ins="加入" class="on">加入</button><button data-ins="未加入">未加入</button>
+  </div></div>
+  <div class="mf"><label>保険会社（任意）</label><input type="text" id="vInsCo" placeholder="例：◯◯損保"></div>
+  <div class="mf"><label>証券番号（任意）</label><input type="text" id="vInsNo" placeholder="例：1234-5678"></div>
+  <div class="mf"><label>保険満期日（任意）</label><input type="date" id="vInsExp"></div>
+  <div class="mf"><label>メモ（任意）</label><textarea id="vNote" placeholder="例：次回オイル交換は◯月"></textarea></div>
+  <input type="hidden" id="vKey">
+  <div class="mbtns">
+    <button class="cancel" data-close>やめる</button>
+    <button class="save" id="vSave">保存する</button>
+  </div>
+</div></div>
+
+<!-- 使い方 -->
+<div class="ov" id="ovHelp"><div class="modal help">
+  <h3>❓ 使い方<button class="x" data-close>✕</button></h3>
+  <h4>🚚 予約する</h4>
+  <p>上の「➕予約」か、カレンダーの<b>日をタップ</b>→空いている枠の「＋」から。車両・日付・<b>午前／午後／終日</b>・利用者名を選びます。同じ車両の同じ時間帯は二重に予約できません（空き状況がすぐ分かります）。</p>
+  <h4>📅 カレンダーで確認</h4>
+  <p>月表示で、どの車がいつ使われているかが色で分かります。<b>午前＝前・午後＝後・終日＝全</b>。上のボタンで車両をしぼり込めます。</p>
+  <h4>🔧 車検・修理の予定</h4>
+  <p>「🔧整備予定」から車検・点検・修理・保険更新などを登録。その間は車両が<b>使用不可（斜線）</b>になり、予約と重なりません。</p>
+  <h4>🛡️ 車検・保険の状況</h4>
+  <p>上の車両カードで、<b>車検満了日まであと何日</b>・<b>保険の加入／満期</b>が確認できます（30日以内は色で警告）。カードの⚙️から各車両の情報を登録します。</p>
+  <p class="muted" id="helpMode"></p>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  "use strict";
+  var CFG = window.SHA_CONFIG || {};
+  var VEH = CFG.vehicles || [];
+  var VMAP = {}; VEH.forEach(function(v){ VMAP[v.key]=v; });
+  var $ = function(id){ return document.getElementById(id); };
+  var qs = new URLSearchParams(location.search);
+  var DEMO = qs.get('demo')==='1';
+  var useFirebase = !!(CFG.firebase && CFG.firebase.apiKey);
+  // --- state ---
+  var calMonth = new Date(); calMonth.setDate(1); calMonth.setHours(0,0,0,0);
+  var filter = {}; VEH.forEach(function(v){ filter[v.key]=true; });
+
+  // ---------- date helpers ----------
+  function pad(n){ return (n<10?'0':'')+n; }
+  function ymd(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function parseYmd(s){ var a=(s||'').split('-'); return new Date(+a[0], (+a[1]||1)-1, +a[2]||1); }
+  function todayStr(){ return ymd(new Date()); }
+  function fmtJ(s){ var d=parseYmd(s); var w=['日','月','火','水','木','金','土'][d.getDay()];
+    return (d.getMonth()+1)+'月'+d.getDate()+'日('+w+')'; }
+  function daysUntil(s){ if(!s) return null; var t=new Date(); t.setHours(0,0,0,0);
+    return Math.round((parseYmd(s)-t)/86400000); }
+
+  // ---------- store (localStorage; Firebase-ready shape) ----------
+  var STORE_KEY = DEMO ? 'shayousha_demo_v1' : 'shayousha_local_v1';
+  var data = { vehicles:{}, entries:{} };
+  function load(){
+    try{ var raw=localStorage.getItem(STORE_KEY); if(raw) data=JSON.parse(raw); }catch(e){}
+    if(!data.vehicles) data.vehicles={}; if(!data.entries) data.entries={};
+    if(DEMO && !localStorage.getItem(STORE_KEY+'_seeded')){ seedDemo(); }
+  }
+  function persist(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }catch(e){} }
+  function uid(){ return 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+  function putEntry(e){ if(!e.id) e.id=uid(); data.entries[e.id]=e; persist(); render(); }
+  function delEntry(id){ delete data.entries[id]; persist(); render(); }
+  function setVehicle(key,obj){ data.vehicles[key]=obj; persist(); render(); }
+
+  function seedDemo(){
+    var t=new Date(); t.setHours(0,0,0,0);
+    function ds(off){ var d=new Date(t); d.setDate(d.getDate()+off); return ymd(d); }
+    data.vehicles = {
+      truck:{ plate:'宮城 480 あ 12-34', shaken:ds(18), ins_status:'加入', ins_company:'◯◯損保', ins_no:'1234-5678', ins_exp:ds(120), note:'' },
+      van:{ plate:'宮城 500 さ 56-78', shaken:ds(95), ins_status:'加入', ins_company:'△△保険', ins_no:'', ins_exp:ds(40), note:'次回オイル交換 来月' },
+      dump:{ plate:'宮城 100 か 90-12', shaken:ds(5), ins_status:'加入', ins_company:'◯◯損保', ins_no:'', ins_exp:ds(210), note:'' }
+    };
+    data.entries = {};
+    [ {kind:'reserve',vehicle:'truck',date:ds(0),slot:'am',user:'佐藤',purpose:'明石台現場へ資材'},
+      {kind:'reserve',vehicle:'truck',date:ds(0),slot:'pm',user:'鈴木',purpose:'廃材処分場'},
+      {kind:'reserve',vehicle:'van',date:ds(0),slot:'all',user:'高橋',purpose:'打合せ巡回'},
+      {kind:'reserve',vehicle:'dump',date:ds(1),slot:'am',user:'田中',purpose:'残土搬出'},
+      {kind:'reserve',vehicle:'van',date:ds(2),slot:'pm',user:'佐藤',purpose:'引渡し立会い'},
+      {kind:'maint', vehicle:'dump', date:ds(5), slot:'all', mtype:'車検', note:'◯◯自動車で車検（代車あり）'},
+      {kind:'maint', vehicle:'truck',date:ds(3), slot:'am', mtype:'定期点検', note:''}
+    ].forEach(function(e){ e.id=uid(); e.createdAt=Date.now(); data.entries[e.id]=e; });
+    persist(); try{ localStorage.setItem(STORE_KEY+'_seeded','1'); }catch(e){}
+  }
+  function resetDemo(){ try{ localStorage.removeItem(STORE_KEY); localStorage.removeItem(STORE_KEY+'_seeded'); }catch(e){}
+    data={vehicles:{},entries:{}}; load(); render(); toast('体験版をリセットしました','ok'); }
+
+  // ---------- conflict ----------
+  function slotsOf(slot){ return slot==='all' ? ['am','pm'] : [slot]; }
+  function entriesFor(vehicle,date){ var r=[]; for(var k in data.entries){ var e=data.entries[k];
+    if(e.vehicle===vehicle && e.date===date) r.push(e); } return r; }
+  function occupied(vehicle,date,slot,exceptId){
+    var want=slotsOf(slot), list=entriesFor(vehicle,date);
+    for(var i=0;i<list.length;i++){ var e=list[i]; if(e.id===exceptId) continue;
+      var have=slotsOf(e.slot); for(var a=0;a<want.length;a++){ if(have.indexOf(want[a])>=0) return e; } }
+    return null;
+  }
+
+  // ---------- toast ----------
+  var toTimer;
+  function toast(msg,kind){ var t=$('toast'); t.textContent=msg; t.className='toast show'+(kind?' '+kind:'');
+    clearTimeout(toTimer); toTimer=setTimeout(function(){ t.className='toast'; }, 2200); }
+
+  // ---------- render: status cards ----------
+  function insInfo(v){ // returns {pill class,text}
+    if(!v || v.ins_status==='未加入') return {cls:'bad', txt:'未加入'};
+    var du=daysUntil(v.ins_exp);
+    if(v.ins_exp && du!=null){ if(du<0) return {cls:'bad', txt:'満期切れ'};
+      if(du<=30) return {cls:'warn', txt:'あと'+du+'日'}; return {cls:'ok', txt:'加入中'}; }
+    return {cls:'ok', txt:'加入中'};
+  }
+  function shakenInfo(v){ var du = v && v.shaken ? daysUntil(v.shaken) : null;
+    if(du==null) return {cls:'mut', txt:'未登録'};
+    if(du<0) return {cls:'bad', txt:'期限切れ'};
+    if(du<=30) return {cls:'bad', txt:'あと'+du+'日'};
+    if(du<=60) return {cls:'warn', txt:'あと'+du+'日'};
+    return {cls:'ok', txt:'あと'+du+'日'};
+  }
+  function nextMaint(key){ var best=null; var today=todayStr();
+    for(var k in data.entries){ var e=data.entries[k]; if(e.kind!=='maint'||e.vehicle!==key) continue;
+      if(e.date>=today){ if(!best||e.date<best.date) best=e; } }
+    return best;
+  }
+  function renderCards(){
+    var box=$('statusCards'); box.innerHTML='';
+    VEH.forEach(function(vd){
+      var v=data.vehicles[vd.key]||{};
+      var sh=shakenInfo(v), ins=insInfo(v), nm=nextMaint(vd.key);
+      var el=document.createElement('div'); el.className='vcard';
+      el.innerHTML =
+        '<div class="vh"><span class="ic">'+vd.icon+'</span><span class="dot" style="background:'+vd.color+'"></span>'+vd.name+
+          '<button class="settings" data-veh="'+vd.key+'">⚙️</button></div>'+
+        '<div class="vrow"><span class="lbl">車検</span>'+(v.shaken?'<span class="val">'+fmtDot(v.shaken)+'</span>':'')+
+          '<span class="pill '+sh.cls+'">'+sh.txt+'</span></div>'+
+        '<div class="vrow"><span class="lbl">保険</span>'+(v.ins_company?'<span class="val">'+esc(v.ins_company)+'</span>':'')+
+          '<span class="pill '+ins.cls+'">'+ins.txt+'</span></div>'+
+        '<div class="vrow"><span class="lbl">次の整備</span><span class="val" style="font-weight:700;color:'+(nm?'#334155':'#94a3b8')+'">'+
+          (nm? (fmtDot(nm.date)+'　'+esc(nm.mtype)) : 'なし')+'</span></div>'+
+        (v.note? '<div class="vrow"><span class="lbl">メモ</span><span class="muted">'+esc(v.note)+'</span></div>':'');
+      box.appendChild(el);
+    });
+    box.querySelectorAll('[data-veh]').forEach(function(b){ b.onclick=function(){ openVeh(b.dataset.veh); }; });
+  }
+  function fmtDot(s){ var d=parseYmd(s); return (d.getMonth()+1)+'/'+d.getDate(); }
+  function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+  // ---------- render: filters ----------
+  function renderFilters(){
+    var box=$('filters'); box.innerHTML='';
+    VEH.forEach(function(vd){
+      var lab=document.createElement('label');
+      lab.innerHTML='<input type="checkbox" '+(filter[vd.key]?'checked':'')+' data-f="'+vd.key+'"> '+vd.icon+' '+vd.name;
+      box.appendChild(lab);
+    });
+    box.querySelectorAll('[data-f]').forEach(function(c){ c.onchange=function(){ filter[c.dataset.f]=c.checked; renderCal(); }; });
+  }
+
+  // ---------- render: calendar ----------
+  var WD=['日','月','火','水','木','金','土'];
+  function renderCal(){
+    $('calTitle').textContent = calMonth.getFullYear()+'年 '+(calMonth.getMonth()+1)+'月';
+    var wd=$('calWd'); if(!wd.childNodes.length){ WD.forEach(function(w,i){
+      var d=document.createElement('div'); d.className='cal-wd'+(i===0?' sun':(i===6?' sat':'')); d.textContent=w; wd.appendChild(d); }); }
+    var y=calMonth.getFullYear(), m=calMonth.getMonth();
+    var first=new Date(y,m,1), start=first.getDay(), dim=new Date(y,m+1,0).getDate();
+    var grid=$('calDays'); grid.innerHTML='';
+    for(var i=0;i<start;i++){ var e=document.createElement('div'); e.className='cal-cell empty'; grid.appendChild(e); }
+    var today=todayStr();
+    for(var d=1; d<=dim; d++){
+      var ds=y+'-'+pad(m+1)+'-'+pad(d); var dow=new Date(y,m,d).getDay();
+      var cell=document.createElement('div');
+      cell.className='cal-cell'+(dow===0?' sun':(dow===6?' sat':''))+(ds===today?' today':'');
+      cell.dataset.d=ds;
+      var html='<div class="dn">'+d+'</div>';
+      var list=[]; for(var k in data.entries){ var en=data.entries[k];
+        if(en.date===ds && filter[en.vehicle]) list.push(en); }
+      list.sort(function(a,b){ var o={am:0,all:1,pm:2}; return (VEH.findIndex(function(v){return v.key===a.vehicle;})-VEH.findIndex(function(v){return v.key===b.vehicle;}))||(o[a.slot]-o[b.slot]); });
+      var show=list.slice(0,3);
+      show.forEach(function(en){
+        var vd=VMAP[en.vehicle]||{color:'#64748b',icon:'🚗'};
+        var sl = en.slot==='am'?'前':(en.slot==='pm'?'後':'全');
+        if(en.kind==='maint'){
+          html+='<div class="chip maint"><span class="sl">'+sl+'</span>🔧'+esc(en.mtype||'整備')+'</div>';
+        }else{
+          html+='<div class="chip" style="background:'+vd.color+'"><span class="sl">'+sl+'</span>'+vd.icon+esc(en.user||'')+'</div>';
+        }
+      });
+      if(list.length>show.length) html+='<div class="chip more">＋'+(list.length-show.length)+'件</div>';
+      cell.innerHTML=html;
+      cell.onclick=(function(x){ return function(){ openDay(x); }; })(ds);
+      grid.appendChild(cell);
+    }
+  }
+
+  function render(){ renderCards(); renderCal(); }
+
+  // ---------- day panel ----------
+  var dayDate=null;
+  function openDay(ds){ dayDate=ds; $('dayTitle').innerHTML=fmtJ(ds)+'<button class="x" data-close>✕</button>';
+    bindClose($('ovDay'));
+    var tb=$('dayBody'); tb.innerHTML='';
+    VEH.forEach(function(vd){
+      var tr=document.createElement('tr');
+      tr.appendChild(cellName(vd));
+      tr.appendChild(slotCell(vd,ds,'am'));
+      tr.appendChild(slotCell(vd,ds,'pm'));
+      tb.appendChild(tr);
+    });
+    show($('ovDay'));
+  }
+  function cellName(vd){ var td=document.createElement('td');
+    td.innerHTML='<div class="vname"><span class="ic">'+vd.icon+'</span>'+vd.name+'</div>'; return td; }
+  function slotCell(vd,ds,slot){
+    var td=document.createElement('td'); td.className='slotcell';
+    var occ=occupied(vd.key,ds,slot);
+    var box=document.createElement('div');
+    if(occ){
+      if(occ.kind==='maint'){
+        box.className='slotbox mt';
+        box.innerHTML='<div class="who">🔧'+esc(occ.mtype||'整備')+'</div>'+(occ.note?'<div class="pp">'+esc(occ.note)+'</div>':'<div class="pp">使用不可</div>');
+        box.onclick=function(){ openMaint(occ); };
+      }else{
+        box.className='slotbox taken'; box.style.background=(VMAP[vd.key]||{}).color||'#2563eb';
+        box.innerHTML='<div class="who">'+esc(occ.user||'')+'</div>'+(occ.purpose?'<div class="pp">'+esc(occ.purpose)+'</div>':'')+(occ.slot==='all'?'<div class="pp">終日</div>':'');
+        box.onclick=function(){ openReserve(occ); };
+      }
+    }else{
+      box.className='slotbox free'; box.innerHTML='<div class="add">＋</div><div>空き</div>';
+      box.onclick=function(){ openReserve(null,{vehicle:vd.key,date:ds,slot:slot}); };
+    }
+    td.appendChild(box); return td;
+  }
+
+  // ---------- reserve modal ----------
+  var rSlot='am', rVeh='';
+  function renderVpick(containerId, selKey, cb){
+    var box=$(containerId); box.innerHTML='';
+    VEH.forEach(function(vd){ var b=document.createElement('button'); b.type='button';
+      b.innerHTML='<span class="ic">'+vd.icon+'</span>'+vd.name;
+      b.style.borderColor = (vd.key===selKey)? vd.color : '';
+      b.className = (vd.key===selKey)?'on':'';
+      if(vd.key===selKey){ b.style.color=vd.color; }
+      b.onclick=function(){ cb(vd.key); };
+      box.appendChild(b);
+    });
+  }
+  function openReserve(entry, pre){
+    bindClose($('ovReserve'));
+    if(entry){ rVeh=entry.vehicle; rSlot=entry.slot; $('rDate').value=entry.date;
+      $('rUser').value=entry.user||''; $('rPurpose').value=entry.purpose||''; $('rEdit').value=entry.id;
+      $('rDelete').hidden=false; $('rSave').textContent='変更する';
+    }else{ pre=pre||{}; rVeh=pre.vehicle||VEH[0].key; rSlot=pre.slot||'am';
+      $('rDate').value=pre.date||todayStr(); $('rUser').value=''; $('rPurpose').value=''; $('rEdit').value='';
+      $('rDelete').hidden=true; $('rSave').textContent='予約する';
+    }
+    renderVpick('rVeh', rVeh, function(k){ rVeh=k; renderVpick('rVeh',rVeh,arguments.callee); });
+    setSeg('rSlot', rSlot, function(s){ rSlot=s; });
+    show($('ovReserve')); setTimeout(function(){ if(!entry) $('rUser').focus(); },120);
+  }
+  function saveReserve(){
+    var date=$('rDate').value, user=$('rUser').value.trim(), purpose=$('rPurpose').value.trim(), id=$('rEdit').value;
+    if(!date){ toast('日付を選んでください','err'); return; }
+    if(!user){ toast('利用者名を入れてください','err'); return; }
+    var occ=occupied(rVeh,date,rSlot,id||null);
+    if(occ){ var who = occ.kind==='maint'? (occ.mtype+'の予定') : (occ.user+'さんの予約');
+      toast('その枠は'+who+'と重なります','err'); return; }
+    var e={ id:id||null, kind:'reserve', vehicle:rVeh, date:date, slot:rSlot, user:user, purpose:purpose, createdAt:Date.now() };
+    putEntry(e); hideAll(); toast(id?'予約を変更しました':'予約しました','ok');
+    if(dayDate===date) openDay(date);
+  }
+
+  // ---------- maintenance modal ----------
+  var mSlot='all', mVeh='';
+  function openMaint(entry, pre){
+    bindClose($('ovMaint'));
+    if(entry){ mVeh=entry.vehicle; mSlot=entry.slot||'all'; $('mType').value=entry.mtype||'車検';
+      $('mDate').value=entry.date; $('mNote').value=entry.note||''; $('mEdit').value=entry.id;
+      $('mDelete').hidden=false; $('mSave').textContent='変更する';
+    }else{ pre=pre||{}; mVeh=pre.vehicle||VEH[0].key; mSlot='all'; $('mType').value='車検';
+      $('mDate').value=pre.date||todayStr(); $('mNote').value=''; $('mEdit').value='';
+      $('mDelete').hidden=true; $('mSave').textContent='登録する';
+    }
+    renderVpick('mVeh', mVeh, function(k){ mVeh=k; renderVpick('mVeh',mVeh,arguments.callee); });
+    setSeg('mSlot', mSlot, function(s){ mSlot=s; });
+    show($('ovMaint'));
+  }
+  function saveMaint(){
+    var date=$('mDate').value, mtype=$('mType').value, note=$('mNote').value.trim(), id=$('mEdit').value;
+    if(!date){ toast('日付を選んでください','err'); return; }
+    var occ=occupied(mVeh,date,mSlot,id||null);
+    if(occ){ var who = occ.kind==='maint'? (occ.mtype+'の予定') : (occ.user+'さんの予約');
+      toast('その枠は'+who+'と重なります','err'); return; }
+    var e={ id:id||null, kind:'maint', vehicle:mVeh, date:date, slot:mSlot, mtype:mtype, note:note, createdAt:Date.now() };
+    putEntry(e); hideAll(); toast(id?'整備予定を変更しました':'整備予定を登録しました','ok');
+    if(dayDate===date) openDay(date);
+  }
+
+  // ---------- vehicle settings ----------
+  var vIns='加入';
+  function openVeh(key){ bindClose($('ovVeh')); var vd=VMAP[key], v=data.vehicles[key]||{};
+    $('vehTitle').innerHTML='⚙️ '+vd.icon+' '+vd.name+'<button class="x" data-close>✕</button>';
+    $('vKey').value=key; $('vPlate').value=v.plate||''; $('vShaken').value=v.shaken||'';
+    vIns=v.ins_status||'加入'; $('vInsCo').value=v.ins_company||''; $('vInsNo').value=v.ins_no||'';
+    $('vInsExp').value=v.ins_exp||''; $('vNote').value=v.note||'';
+    setSeg('vIns', vIns, function(s){ vIns=s; }, 'ins');
+    show($('ovVeh'));
+  }
+  function saveVeh(){
+    var key=$('vKey').value;
+    setVehicle(key, { plate:$('vPlate').value.trim(), shaken:$('vShaken').value, ins_status:vIns,
+      ins_company:$('vInsCo').value.trim(), ins_no:$('vInsNo').value.trim(), ins_exp:$('vInsExp').value,
+      note:$('vNote').value.trim() });
+    hideAll(); toast('車両情報を保存しました','ok');
+  }
+
+  // ---------- seg helper ----------
+  function setSeg(id, val, cb, attr){ attr=attr||'slot'; var box=$(id);
+    box.querySelectorAll('button').forEach(function(b){
+      var v=b.getAttribute('data-'+attr); b.classList.toggle('on', v===val);
+      b.onclick=function(){ box.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});
+        b.classList.add('on'); cb(v); };
+    });
+  }
+
+  // ---------- modal plumbing ----------
+  function show(ov){ ov.classList.add('show'); }
+  function hideAll(){ document.querySelectorAll('.ov').forEach(function(o){ o.classList.remove('show'); }); }
+  function bindClose(ov){ ov.querySelectorAll('[data-close]').forEach(function(b){ b.onclick=function(){ ov.classList.remove('show'); }; });
+    ov.onclick=function(e){ if(e.target===ov) ov.classList.remove('show'); };
+  }
+
+  // ---------- boot ----------
+  function setupMode(){
+    var tag=$('modeTag'), nt=$('notice');
+    if(DEMO){ tag.textContent='体験版'; nt.hidden=false;
+      nt.innerHTML='<span>🧪 <b>体験版</b>です（サンプル入り・この端末だけ）。自由に試せます。</span><button id="btnReset">リセット</button>';
+      $('btnReset').onclick=resetDemo;
+      $('helpMode').textContent='※体験版：データはこの端末のブラウザだけに保存されます。全員で共有するには公開版（Firebase設定）が必要です。';
+    } else if(!useFirebase){ tag.textContent='お試し'; nt.hidden=false;
+      nt.innerHTML='<span>📱 この端末だけにデータを保存しています（お試しモード）。全員で共有するには公開設定が必要です。</span>';
+      $('helpMode').textContent='※お試しモード：データはこの端末のブラウザだけに保存されます。';
+    } else { tag.textContent='共有'; nt.hidden=true; $('helpMode').textContent=''; }
+  }
+  function bindUI(){
+    $('btnReserve').onclick=function(){ openReserve(null,{date: dayDate||todayStr()}); };
+    $('btnMaint').onclick=function(){ openMaint(null,{date: dayDate||todayStr()}); };
+    $('btnHelp').onclick=function(){ bindClose($('ovHelp')); show($('ovHelp')); };
+    $('rSave').onclick=saveReserve;
+    $('rDelete').onclick=function(){ var id=$('rEdit').value; if(id && confirm('この予約を削除しますか？')){ delEntry(id); hideAll(); toast('削除しました','ok'); if(dayDate) openDay(dayDate); } };
+    $('mSave').onclick=saveMaint;
+    $('mDelete').onclick=function(){ var id=$('mEdit').value; if(id && confirm('この整備予定を削除しますか？')){ delEntry(id); hideAll(); toast('削除しました','ok'); if(dayDate) openDay(dayDate); } };
+    $('vSave').onclick=saveVeh;
+    $('dayAddMaint').onclick=function(){ openMaint(null,{date:dayDate}); };
+    $('calPrev').onclick=function(){ calMonth.setMonth(calMonth.getMonth()-1); renderCal(); };
+    $('calNext').onclick=function(){ calMonth.setMonth(calMonth.getMonth()+1); renderCal(); };
+    $('calToday').onclick=function(){ calMonth=new Date(); calMonth.setDate(1); calMonth.setHours(0,0,0,0); renderCal(); };
+  }
+
+  if(!VEH.length){ document.body.innerHTML='<p style="padding:20px">config.js が読み込めませんでした。</p>'; return; }
+  load(); setupMode(); renderFilters(); bindUI(); render();
+
+  // service worker (PWA)
+  if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js'); }catch(e){} }
+})();
+</script>
+</body>
+</html>
