@@ -133,6 +133,18 @@
   .slotbox.taken{color:#fff; font-weight:700}
   .slotbox.mt{background:repeating-linear-gradient(45deg,#475569,#475569 6px,#334155 6px,#334155 12px); color:#fff; font-weight:700}
   .slotbox .who{font-weight:800; font-size:12.5px} .slotbox .pp{font-size:10.5px; opacity:.92; line-height:1.2} .slotbox .add{font-size:19px; font-weight:800}
+  .carrow{display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px}
+  .carrow .cbadge{width:42px; min-width:42px; height:42px; border-radius:10px; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:800; line-height:1}
+  .carrow .cbadge .ci{font-size:18px} .carrow .cbadge .cs{font-size:9px; margin-top:1px; background:rgba(255,255,255,.28); border-radius:3px; padding:0 3px}
+  .carrow .cbadge.maint{background:repeating-linear-gradient(45deg,#475569,#475569 5px,#334155 5px,#334155 10px)}
+  .carrow .cmain{flex:1; min-width:0}
+  .carrow .cmain .cd{font-size:13px; font-weight:800}
+  .carrow .cmain .cu{font-size:12.5px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .carrow .cbtns{display:flex; gap:6px}
+  .carrow .cbtns button{border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 11px; font-size:13px; font-weight:800; cursor:pointer}
+  .carrow .cbtns .edit{color:var(--accent); border-color:#c7dbff; background:#eef3fb}
+  .carrow .cbtns .del{color:#991b1b; border-color:#f5c6cb; background:#fdecec}
+  .carempty{padding:14px; text-align:center; color:var(--sub); font-size:13px; background:#fff; border:1px dashed var(--line); border-radius:12px}
   /* ヘルプ（使い方の検索） */
   .helpbtn{background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.45);
     border-radius:20px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer}
@@ -403,6 +415,8 @@
         <button class="act" id="carReserveBtn">➕ 代理で予約</button>
         <button class="act" id="carMaintBtn" style="background:#475569">🔧 整備予定を登録</button>
       </div>
+      <h2 style="font-size:15px; margin:18px 0 8px">これからの予定（いつでも変更・削除できます）</h2>
+      <div id="carList"></div>
     </div>
   </section>
 
@@ -946,7 +960,26 @@
         else html+='<div class="cchip" style="background:'+vd.color+'"><span class="sl">'+sl+'</span>'+vd.icon+esc(en.user||'')+'</div>'; });
       if(list.length>3) html+='<div class="cchip more">＋'+(list.length-3)+'件</div>';
       cell.innerHTML=html; cell.onclick=(x=>()=>openCarDay(x))(ds); grid.appendChild(cell); } }
-  function renderCar(){ renderCarCards(); renderCarFilters(); renderCarCal(); if($('carDayOv').classList.contains('show')&&carDayDate) fillCarDay(carDayDate); }
+  function cSlotLabel(sl){ return sl==='am'?'午前':(sl==='pm'?'午後':'終日'); }
+  function cSlotTag(sl){ return sl==='am'?'前':(sl==='pm'?'後':'全'); }
+  function renderCarList(){ const box=$('carList'); if(!box) return; const today=cToday();
+    const list=[]; for(const k in carEntries){ const e=carEntries[k]; if(e&&e.date>=today) list.push(Object.assign({id:k},e)); }
+    list.sort((a,b)=>{ const o={am:0,all:1,pm:2}; return (a.date<b.date?-1:a.date>b.date?1:0)||((o[a.slot]||0)-(o[b.slot]||0)); });
+    if(!list.length){ box.innerHTML='<div class="carempty">これからの予約・整備予定はありません。</div>'; return; }
+    box.innerHTML=list.map(e=>{ const vd=CVMAP[e.vehicle]||{color:'#64748b',icon:'🚗',name:''};
+      const dd=cParse(e.date), w=['日','月','火','水','木','金','土'][dd.getDay()], dlabel=(dd.getMonth()+1)+'/'+dd.getDate()+'('+w+')';
+      if(e.kind==='maint') return '<div class="carrow"><div class="cbadge maint"><span class="ci">🔧</span><span class="cs">'+cSlotTag(e.slot)+'</span></div>'+
+        '<div class="cmain"><div class="cd">'+dlabel+'　'+esc(vd.name)+'</div><div class="cu">'+esc(e.mtype||'整備')+(e.note?'・'+esc(e.note):'')+'（'+cSlotLabel(e.slot)+'）</div></div>'+
+        '<div class="cbtns"><button class="edit" data-medit="'+e.id+'">変更</button><button class="del" data-cdel="'+e.id+'">削除</button></div></div>';
+      return '<div class="carrow"><div class="cbadge" style="background:'+vd.color+'"><span class="ci">'+vd.icon+'</span><span class="cs">'+cSlotTag(e.slot)+'</span></div>'+
+        '<div class="cmain"><div class="cd">'+dlabel+'　'+esc(vd.name)+'</div><div class="cu">'+esc(e.user||'')+(e.purpose?'・'+esc(e.purpose):'')+'（'+cSlotLabel(e.slot)+'）</div></div>'+
+        '<div class="cbtns"><button class="edit" data-redit="'+e.id+'">変更</button><button class="del" data-cdel="'+e.id+'">削除</button></div></div>';
+    }).join('');
+    box.querySelectorAll('[data-redit]').forEach(b=> b.onclick=()=>{ const e=carEntries[b.dataset.redit]; if(e) openReserveModal(Object.assign({id:b.dataset.redit},e)); });
+    box.querySelectorAll('[data-medit]').forEach(b=> b.onclick=()=>{ const e=carEntries[b.dataset.medit]; if(e) openMaintModal(Object.assign({id:b.dataset.medit},e)); });
+    box.querySelectorAll('[data-cdel]').forEach(b=> b.onclick=()=>{ if(confirm('この予定を削除しますか？')) ref('carEntries/'+b.dataset.cdel).remove().then(()=>toast('削除しました','ok')); });
+  }
+  function renderCar(){ renderCarCards(); renderCarFilters(); renderCarCal(); renderCarList(); if($('carDayOv').classList.contains('show')&&carDayDate) fillCarDay(carDayDate); }
   function openCarDay(ds){ carDayDate=ds; fillCarDay(ds); cShow($('carDayOv')); }
   function fillCarDay(ds){ $('carDayTitle').textContent=cFmtJ(ds); const tb=$('carDayBody'); tb.innerHTML='';
     CAR_VEHICLES.forEach(vd=>{ const tr=document.createElement('tr');
