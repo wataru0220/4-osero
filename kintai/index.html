@@ -122,6 +122,7 @@
   .cal-day.lv-pending{box-shadow:inset 0 0 0 3px #e6a23c}            /* 申請中＝オレンジの枠 */
   .cal-day.lv-approved{background:#ffd21e; color:#6b5200; font-weight:800; border-radius:50%}  /* 承認＝黄色い丸 */
   .cal-day.lv-sick{background:#8ecae6; color:#0b3a4a; font-weight:800; border-radius:50%}  /* 病欠＝水色の丸 */
+  .cal-day.lv-normal{background:#9ad0a6; color:#1e5631; font-weight:800; border-radius:50%}  /* 普通休日＝緑の丸 */
   .cal-day.worked::after{content:''; position:absolute; bottom:3px; left:50%; transform:translateX(-50%); width:7px; height:7px; border-radius:50%; background:#1aa260}  /* 出勤カレンダー：報告済み＝緑丸 */
   .cal-day.sel{background:var(--brand); color:#fff; font-weight:800; border-radius:8px}  /* 選択が最優先 */
   .cal-empty{background:transparent}
@@ -320,8 +321,9 @@
   <div class="card" style="margin-top:8px">
     <label style="margin-bottom:8px">🏖️ 休暇の申請</label>
     <div class="seg" id="leaveTypeSeg" style="margin-bottom:10px">
-      <button type="button" data-lt="paid" class="on">🏖️ 有給休暇</button>
+      <button type="button" data-lt="paid" class="on">🏖️ 有給</button>
       <button type="button" data-lt="sick">🤒 病欠</button>
+      <button type="button" data-lt="normal">🏠 普通休日</button>
     </div>
     <div id="leaveSummary" class="banner info" style="margin-bottom:12px">氏名を選ぶと残日数が表示されます。</div>
     <div class="field">
@@ -516,8 +518,8 @@
   let _leavesQuery = null;      // 有給のリスナー（氏名切替時に付け替える）
   let calMonth = null;          // 休暇カレンダー：表示中の月
   let selectedLeaveDate = '';   // 休暇カレンダー：選択中の日
-  let leaveType = 'paid';       // 休暇の種類：paid=有給 / sick=病欠
-  let lvPaidApproved=0, lvPaidPending=0, lvSickCount=0; // 集計（残日数表示用）
+  let leaveType = 'paid';       // 休暇の種類：paid=有給 / sick=病欠 / normal=普通休日
+  let lvPaidApproved=0, lvPaidPending=0, lvSickCount=0, lvNormalCount=0; // 集計（残日数表示用）
   let workCalMonth = null;      // 出勤カレンダー：表示中の月
   let selectedWorkDate = '';    // 出勤カレンダー：選択中の作業日
   let myWorkDates = new Set();  // 自分が報告済みの日（緑丸表示用）
@@ -626,20 +628,21 @@
   function parseYmd(s){ const p=String(s).split('-'); return new Date(+p[0], (+p[1])-1, +p[2]); }
   function ymd(y,m,d){ return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
   function initCalendar(){
-    selectedLeaveDate = (leaveType==='sick') ? todayStr() : plusDaysStr(LEAVE_MIN_DAYS); // 病欠=今日 / 有給=1週間先
+    selectedLeaveDate = (leaveType==='paid') ? plusDaysStr(LEAVE_MIN_DAYS) : todayStr(); // 有給=1週間先 / 病欠・普通休日=今日
     const d0=parseYmd(selectedLeaveDate);
     calMonth = new Date(d0.getFullYear(), d0.getMonth(), 1);
     renderCalendar();
   }
   function renderCalendar(){
     const cal=$('leaveCal'); if(!cal || !calMonth) return;
-    const today=todayStr(), sick=(leaveType==='sick'), minStr=plusDaysStr(LEAVE_MIN_DAYS);
+    const today=todayStr(), sick=(leaveType==='sick'), paid=(leaveType==='paid'), minStr=plusDaysStr(LEAVE_MIN_DAYS);
     const y=calMonth.getFullYear(), m=calMonth.getMonth();
     const startWd=new Date(y,m,1).getDay(), daysInMonth=new Date(y,m+1,0).getDate();
     const cur=parseYmd(today), minD=parseYmd(minStr);
     let prevDisabled=false, nextDisabled=false;
     if(sick){ nextDisabled = (y>cur.getFullYear()) || (y===cur.getFullYear() && m>=cur.getMonth()); } // 病欠：未来へは行けない
-    else { prevDisabled = (y<minD.getFullYear()) || (y===minD.getFullYear() && m<=minD.getMonth()); } // 有給：min月より前へは行けない
+    else if(paid){ prevDisabled = (y<minD.getFullYear()) || (y===minD.getFullYear() && m<=minD.getMonth()); } // 有給：min月より前へは行けない
+    // 普通休日：前後どちらへも移動可（制限なし）
     // 自分の申請済みの日（date -> {status,type}）
     const applied={}; Object.values(myLeavesMap||{}).forEach(l=>{ if(l&&l.date) applied[l.date]={status:(l.status||'approved'), type:(l.type||'paid')}; });
     let h='<div class="cal-head"><button class="cal-nav" id="calPrev"'+(prevDisabled?' disabled':'')+'>‹</button>'+
@@ -647,9 +650,9 @@
     ['日','月','火','水','木','金','土'].forEach((w,i)=> h+='<div class="cal-wd'+(i===0?' sun':(i===6?' sat':''))+'">'+w+'</div>');
     for(let i=0;i<startWd;i++) h+='<div class="cal-empty"></div>';
     for(let d=1; d<=daysInMonth; d++){
-      const ds=ymd(y,m,d), dis = sick ? (ds>today) : (ds<minStr), a=applied[ds];
+      const ds=ymd(y,m,d), dis = sick ? (ds>today) : paid ? (ds<minStr) : false, a=applied[ds];
       const cls=['cal-day']; if(dis) cls.push('dis'); if(ds===selectedLeaveDate && !dis) cls.push('sel'); if(ds===today) cls.push('today');
-      if(a){ if(a.status==='pending') cls.push('lv-pending'); else if(a.status!=='rejected') cls.push(a.type==='sick'?'lv-sick':'lv-approved'); }
+      if(a){ if(a.status==='pending') cls.push('lv-pending'); else if(a.status!=='rejected') cls.push(a.type==='sick'?'lv-sick':a.type==='normal'?'lv-normal':'lv-approved'); }
       h+='<div class="'+cls.join(' ')+'"'+(dis?'':' data-cald="'+ds+'"')+'>'+d+'</div>';
     }
     h+='</div>'; cal.innerHTML=h;
@@ -661,22 +664,33 @@
   }
   // 休暇の種類（有給/病欠）を切り替え
   function setLeaveType(t){
-    leaveType = (t==='sick')?'sick':'paid';
+    leaveType = (t==='sick'||t==='normal') ? t : 'paid';
     [...$('leaveTypeSeg').children].forEach(b=> b.classList.toggle('on', b.dataset.lt===leaveType));
-    const sick=leaveType==='sick';
-    $('leaveDateLabel').textContent = sick ? '病欠の日（カレンダーから選択）' : '取得を希望する日（カレンダーから選択）';
-    $('leaveHint').innerHTML = sick ? '※ 当日・過去の日を選べます（体調不良などで休んだ日）。' : '※ 有給は<b>1週間以上前</b>に申請してください（1週間先より前の日は選べません）。';
-    $('leaveLegend').innerHTML = sick ? '🟦 病欠の日　🔵 青枠＝今日' : '🟡 有給が取れた日（承認）　🟧 オレンジ枠＝申請中　🔵 青枠＝今日';
-    $('leaveTakeBtn').textContent = sick ? '🤒 病欠を登録する' : '🏖️ 有給休暇を申請する';
-    $('leaveTakeBtn').style.background = sick ? '#2a7f9e' : '#7a3ea8';
-    $('leaveFoot').textContent = sick ? '病欠は残日数の対象外です。登録すると管理者に共有されます。' : '申請後、管理者が承認すると残日数から引かれます。';
+    if(leaveType==='normal'){
+      $('leaveDateLabel').textContent = '休む日（カレンダーから選択）';
+      $('leaveHint').innerHTML = '※ 普通休日（公休）を記録します。前の月・翌月など<b>どの日でも</b>選べます。';
+      $('leaveLegend').innerHTML = '🟩 普通休日　🔵 青枠＝今日';
+      $('leaveTakeBtn').textContent = '🏠 普通休日を登録する';
+      $('leaveTakeBtn').style.background = '#2e7d32';
+      $('leaveFoot').textContent = '普通休日は残日数の対象外です。登録すると管理者に共有されます。';
+    } else {
+      const sick=leaveType==='sick';
+      $('leaveDateLabel').textContent = sick ? '病欠の日（カレンダーから選択）' : '取得を希望する日（カレンダーから選択）';
+      $('leaveHint').innerHTML = sick ? '※ 当日・過去の日を選べます（体調不良などで休んだ日）。' : '※ 有給は<b>1週間以上前</b>に申請してください（1週間先より前の日は選べません）。';
+      $('leaveLegend').innerHTML = sick ? '🟦 病欠の日　🔵 青枠＝今日' : '🟡 有給が取れた日（承認）　🟧 オレンジ枠＝申請中　🔵 青枠＝今日';
+      $('leaveTakeBtn').textContent = sick ? '🤒 病欠を登録する' : '🏖️ 有給休暇を申請する';
+      $('leaveTakeBtn').style.background = sick ? '#2a7f9e' : '#7a3ea8';
+      $('leaveFoot').textContent = sick ? '病欠は残日数の対象外です。登録すると管理者に共有されます。' : '申請後、管理者が承認すると残日数から引かれます。';
+    }
     initCalendar();
     renderLeaveSummaryForType();
   }
   function renderLeaveSummaryForType(){
     const name=$('worker').value; const box=$('leaveSummary');
-    if(!name){ box.innerHTML = (leaveType==='sick') ? '氏名を選ぶと表示されます。' : '氏名を選ぶと残日数が表示されます。'; return; }
-    if(leaveType==='sick'){
+    if(!name){ box.innerHTML = (leaveType==='paid') ? '氏名を選ぶと残日数が表示されます。' : '氏名を選ぶと表示されます。'; return; }
+    if(leaveType==='normal'){
+      box.innerHTML='🏠 <b>'+esc(name)+'</b> さんの普通休日：合計 <b style="font-size:18px">'+r1(lvNormalCount)+'</b> 日（記録用・残日数には影響しません）';
+    } else if(leaveType==='sick'){
       box.innerHTML='🤒 <b>'+esc(name)+'</b> さんの病欠：合計 <b style="font-size:18px">'+r1(lvSickCount)+'</b> 日（記録用・残日数には影響しません）';
     } else {
       const granted=(workersMap[name]&&workersMap[name].granted)||0, remain=r1(granted-lvPaidApproved);
@@ -726,13 +740,14 @@
   function loadMyLeaves(){
     if(_leavesQuery){ _leavesQuery.off(); _leavesQuery=null; }
     const name=$('worker').value; const box=$('myLeaves');
-    if(!name){ box.innerHTML='<div class="hint" style="padding:4px">氏名を選ぶと表示されます。</div>'; myLeavesMap={}; lvPaidApproved=0;lvPaidPending=0;lvSickCount=0; renderLeaveSummaryForType(); renderCalendar(); return; }
+    if(!name){ box.innerHTML='<div class="hint" style="padding:4px">氏名を選ぶと表示されます。</div>'; myLeavesMap={}; lvPaidApproved=0;lvPaidPending=0;lvSickCount=0;lvNormalCount=0; renderLeaveSummaryForType(); renderCalendar(); return; }
     _leavesQuery=ref('leaves').orderByChild('workerName').equalTo(name);
     _leavesQuery.on('value', snap=>{
-      const arr=[]; myLeavesMap={}; lvPaidApproved=0; lvPaidPending=0; lvSickCount=0;
+      const arr=[]; myLeavesMap={}; lvPaidApproved=0; lvPaidPending=0; lvSickCount=0; lvNormalCount=0;
       snap.forEach(c=>{ const l=c.val(); l._key=c.key; myLeavesMap[c.key]=l;
         const d=Number(l.days)||0, type=(l.type||'paid');
         if(type==='sick'){ if(l.status!=='rejected') lvSickCount+=d; }
+        else if(type==='normal'){ if(l.status!=='rejected') lvNormalCount+=d; }
         else { if(l.status==='pending') lvPaidPending+=d; else if(l.status!=='rejected') lvPaidApproved+=d; }
         arr.push(l); });
       arr.sort((a,b)=> (b.createdAt||0)-(a.createdAt||0));
@@ -742,9 +757,11 @@
       box.innerHTML=arr.map(l=>{
         const u=Number(l.days)===0.5?'半日':'終日';
         const type=(l.type||'paid'), st=l.status||'approved';
-        const typeBadge = type==='sick' ? '<span class="chip" style="background:#e0f2f9;color:#0b3a4a">🤒病欠</span>' : '<span class="chip" style="background:#f3e8ff;color:#7a3ea8">🏖️有給</span>';
-        const statusBadge = type==='sick' ? '' : (' '+leaveBadge(st));
-        const canCancel = type==='sick' || st!=='approved'; // 有給の承認済みは管理者に取消を依頼
+        const typeBadge = type==='sick' ? '<span class="chip" style="background:#e0f2f9;color:#0b3a4a">🤒病欠</span>'
+          : type==='normal' ? '<span class="chip" style="background:#e3f3e6;color:#1e5631">🏠普通休日</span>'
+          : '<span class="chip" style="background:#f3e8ff;color:#7a3ea8">🏖️有給</span>';
+        const statusBadge = (type==='sick'||type==='normal') ? '' : (' '+leaveBadge(st));
+        const canCancel = type!=='paid' || st!=='approved'; // 有給の承認済みは管理者に取消を依頼
         return '<div class="rec"><div class="top"><span>'+esc(l.date)+'</span><span>'+typeBadge+statusBadge+' <span class="chip">'+u+'</span></span></div>'+
           (l.note?'<div class="wk">'+esc(l.note)+'</div>':'')+
           (canCancel?'<div class="recbtns"><button class="del" data-delleave="'+l._key+'">🗑 取り消す</button></div>':'')+'</div>';
@@ -753,28 +770,29 @@
     });
   }
   async function takeLeave(){
-    const name=$('worker').value.trim(); const date=selectedLeaveDate; const sick=(leaveType==='sick');
+    const name=$('worker').value.trim(); const date=selectedLeaveDate;
+    const sick=(leaveType==='sick'), normal=(leaveType==='normal'), paid=(leaveType==='paid');
     if(!name){ toast('氏名を選択してください','err'); return; }
     if(!date){ toast('カレンダーから日を選んでください','err'); return; }
     if(sick){ if(date>todayStr()){ toast('病欠は当日・過去の日を選んでください','err'); return; } }
-    else { const minDate=plusDaysStr(LEAVE_MIN_DAYS); if(date<minDate){ toast('有給は1週間以上前に申請してください（'+minDate+' 以降）','err'); return; } }
+    else if(paid){ const minDate=plusDaysStr(LEAVE_MIN_DAYS); if(date<minDate){ toast('有給は1週間以上前に申請してください（'+minDate+' 以降）','err'); return; } }
     if(!db){ toast('サーバー未接続です','err'); return; }
     const selOpt=$('worker').selectedOptions[0];
-    const btn=$('leaveTakeBtn'); btn.disabled=true; const lb=btn.textContent; btn.textContent=sick?'登録中…':'申請中…';
+    const btn=$('leaveTakeBtn'); btn.disabled=true; const lb=btn.textContent; btn.textContent=paid?'申請中…':'登録中…';
     try{
       await ref('leaves').push({ workerName:name, workerId: selOpt?(selOpt.dataset.id||null):null,
         date, days:leaveUnit, note:$('leaveNote').value.trim()||null,
-        type: sick?'sick':'paid', status: sick?'approved':'pending', createdAt:Date.now() });
+        type: leaveType, status: paid?'pending':'approved', createdAt:Date.now() });
       localStorage.setItem('kintai_worker', name);
       $('leaveNote').value='';
-      toast(sick?'病欠を登録しました':'有給休暇を申請しました（承認待ち）','ok');
-    }catch(e){ console.error(e); toast(sick?'登録に失敗しました':'申請に失敗しました','err'); }
+      toast(paid?'有給休暇を申請しました（承認待ち）':normal?'普通休日を登録しました':'病欠を登録しました','ok');
+    }catch(e){ console.error(e); toast(paid?'申請に失敗しました':'登録に失敗しました','err'); }
     finally{ btn.disabled=false; btn.textContent=lb; }
   }
   function deleteLeave(key){
     const l=myLeavesMap[key]; if(!l) return;
     const type=(l.type||'paid');
-    if(type!=='sick' && (l.status||'approved')==='approved'){ toast('承認済みの取消は管理者に依頼してください','err'); return; }
+    if(type==='paid' && (l.status||'approved')==='approved'){ toast('承認済みの取消は管理者に依頼してください','err'); return; }
     if(!confirm('この記録を取り消しますか？\n'+(l.date||''))) return;
     ref('leaves/'+key).remove().then(()=>toast('取り消しました','ok')).catch(()=>toast('取り消しに失敗しました','err'));
   }

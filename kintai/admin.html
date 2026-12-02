@@ -186,6 +186,7 @@
   .acal-day.worked{background:#eafaf0; color:#178a52; box-shadow:inset 0 0 0 1px #b6e6c8}
   .acal-day.leave{background:#ffd21e; color:#6b5200; border-radius:50%; font-weight:800}
   .acal-day.sick{background:#d6f0f7; color:#0b3a4a; border-radius:50%; font-weight:800}
+  .acal-day.dayoff{background:#d9efdd; color:#1e5631; border-radius:50%; font-weight:800}
   .acal-day.today{box-shadow:inset 0 0 0 2px var(--accent)}
   .acal-day.holiday{background:#fdecec; color:#c0392b; box-shadow:inset 0 0 0 1px #f0c4c0}
   .acal-wd.sun{color:#c0392b} .acal-wd.sat{color:var(--accent)}
@@ -336,7 +337,7 @@
       <div id="atCal" class="acal" style="margin-top:6px"></div>
       <div class="note" id="atSummary" style="margin-top:10px"></div>
       <div class="note" id="atDetail" style="margin-top:4px; color:var(--accent)"></div>
-      <div style="font-size:12px; color:var(--sub); margin-top:4px">🟩 出勤（現場名を表示）　🟡 有給（承認）　枠＝今日。日をタップすると現場名・工数の詳細が出ます。</div>
+      <div style="font-size:12px; color:var(--sub); margin-top:4px">🟩 出勤（現場名を表示）　🟡 有給　🔵 病　🟢 公＝普通休日　枠＝今日。日をタップすると詳細が出ます。</div>
     </div>
   </section>
 
@@ -550,7 +551,7 @@
     <h3 id="leaveModalTitle">🏖️ 有給を登録</h3>
     <div class="mf"><label>氏名</label><input type="text" id="lvWorker" list="lvWorkerList"><datalist id="lvWorkerList"></datalist></div>
     <div class="mrow">
-      <div class="mf"><label>種類</label><select id="lvType"><option value="paid">🏖️ 有給</option><option value="sick">🤒 病欠</option></select></div>
+      <div class="mf"><label>種類</label><select id="lvType"><option value="paid">🏖️ 有給</option><option value="sick">🤒 病欠</option><option value="normal">🏠 普通休日</option></select></div>
       <div class="mf"><label>取得日</label><input type="date" id="lvDate"></div>
     </div>
     <div class="mrow">
@@ -1351,12 +1352,12 @@
   function renderLeave(){
     const tb=$('tblLeave'); if(!tb) return; const body=tb.querySelector('tbody');
     const appr={}, pend={};
-    Object.values(leaves||{}).forEach(l=>{ if(!l) return; if((l.type||'paid')==='sick') return; /* 病欠は有給残に影響しない */
+    Object.values(leaves||{}).forEach(l=>{ if(!l) return; if((l.type||'paid')!=='paid') return; /* 病欠・普通休日は有給残に影響しない */
       const n=l.workerName||'', d=Number(l.days)||0;
       if(l.status==='pending') pend[n]=(pend[n]||0)+d;
       else if(l.status!=='rejected') appr[n]=(appr[n]||0)+d; });
-    // 承認待ちの申請（有給のみ。病欠は承認不要）
-    const pendList=Object.entries(leaves||{}).map(([k,l])=>Object.assign({_key:k},l)).filter(l=>l.status==='pending' && (l.type||'paid')!=='sick')
+    // 承認待ちの申請（有給のみ。病欠・普通休日は承認不要）
+    const pendList=Object.entries(leaves||{}).map(([k,l])=>Object.assign({_key:k},l)).filter(l=>l.status==='pending' && (l.type||'paid')==='paid')
       .sort((a,b)=>(a.date||'').localeCompare(b.date||''));
     const pbox=$('leavePending');
     if(!pendList.length){ pbox.innerHTML='<div class="muted" style="padding:8px; background:#f7f9fc; border-radius:8px">承認待ちの申請はありません。</div>'; }
@@ -1384,12 +1385,14 @@
   function renderLeaveList(){
     const box=$('leaveRecords'); if(!box) return;
     const arr=Object.entries(leaves||{}).map(([k,l])=>Object.assign({_key:k},l)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,80);
-    if(!arr.length){ box.innerHTML='<div class="muted" style="padding:8px">有給・病欠の記録はありません。</div>'; return; }
+    if(!arr.length){ box.innerHTML='<div class="muted" style="padding:8px">有給・病欠・普通休日の記録はありません。</div>'; return; }
     box.innerHTML='<table><thead><tr><th>日付</th><th>氏名</th><th>種類</th><th class="num">日数</th><th>状態</th><th>備考</th><th></th></tr></thead><tbody>'+
-      arr.map(l=>{ const sick=(l.type||'paid')==='sick';
-        const typePill=sick?'<span class="pill" style="background:#e0f2f9;color:#0b3a4a">🤒病欠</span>':'<span class="pill" style="background:#f3e8ff;color:#7a3ea8">🏖️有給</span>';
+      arr.map(l=>{ const type=(l.type||'paid'), noAppr=(type!=='paid');
+        const typePill = type==='sick' ? '<span class="pill" style="background:#e0f2f9;color:#0b3a4a">🤒病欠</span>'
+          : type==='normal' ? '<span class="pill" style="background:#e3f3e6;color:#1e5631">🏠普通休日</span>'
+          : '<span class="pill" style="background:#f3e8ff;color:#7a3ea8">🏖️有給</span>';
         return '<tr><td>'+esc(l.date)+'</td><td>'+esc(l.workerName)+'</td><td>'+typePill+'</td><td class="num">'+(Number(l.days)===0.5?'0.5':'1')+'</td>'+
-        '<td>'+(sick?'<span class="pill" style="background:#eafaf0;color:#178a52">記録</span>':leaveStatusPill(l.status||'approved'))+'</td><td>'+esc(l.note||'')+'</td>'+
+        '<td>'+(noAppr?'<span class="pill" style="background:#eafaf0;color:#178a52">記録</span>':leaveStatusPill(l.status||'approved'))+'</td><td>'+esc(l.note||'')+'</td>'+
         '<td style="white-space:nowrap"><button class="sm" data-lvedit="'+l._key+'">修正</button> <button class="sm del" data-dell="'+l._key+'">削除</button></td></tr>'; }).join('')+'</tbody></table>';
     box.querySelectorAll('[data-lvedit]').forEach(b=> b.onclick=()=> openLeaveModal(b.dataset.lvedit));
     box.querySelectorAll('[data-dell]').forEach(b=> b.onclick=()=>{ if(confirm('この有給記録を削除しますか？')) ref('leaves/'+b.dataset.dell).remove().then(()=>toast('削除しました','ok')); });
@@ -1401,11 +1404,11 @@
   function openLeaveModal(key){
     fillLeaveWorkerList();
     if(key){ const l=leaves[key]; if(!l){ toast('記録が見つかりません','err'); return; } leaveEditKey=key;
-      $('leaveModalTitle').textContent='🗓️ 有給・病欠を修正';
+      $('leaveModalTitle').textContent='🗓️ 有給・病欠・普通休日を修正';
       $('lvWorker').value=l.workerName||''; $('lvType').value=(l.type||'paid'); $('lvDate').value=l.date||''; $('lvUnit').value=String(Number(l.days)===0.5?0.5:1);
       $('lvStatus').value=l.status||'approved'; $('lvNote').value=l.note||''; $('lvDelete').style.display='';
     } else { leaveEditKey=null;
-      $('leaveModalTitle').textContent='🗓️ 有給・病欠を代理で登録';
+      $('leaveModalTitle').textContent='🗓️ 有給・病欠・普通休日を代理で登録';
       $('lvWorker').value=''; $('lvType').value='paid'; $('lvDate').value=todayStr(); $('lvUnit').value='1'; $('lvStatus').value='approved'; $('lvNote').value=''; $('lvDelete').style.display='none';
     }
     $('leaveModal').classList.add('show'); $('lvWorker').focus();
@@ -1446,32 +1449,35 @@
     const name=atWorker || $('atWorker').value || '';
     const y=atMonth.getFullYear(), m=atMonth.getMonth(), pre=y+'-'+z(m+1)+'-';
     // その従業員の当月：日ごとの工数合計・現場名・承認有給
-    const unitByDate={}, sitesByDate={}, leaveByDate={}, sickByDate={};
+    const unitByDate={}, sitesByDate={}, leaveByDate={}, sickByDate={}, normalByDate={};
     Object.values(records||{}).forEach(r=>{ if(!r||r.workerName!==name) return; const ds=r.date||''; if(ds.indexOf(pre)!==0) return;
       unitByDate[ds]=(unitByDate[ds]||0)+(r.dayUnit!=null?Number(r.dayUnit):1);
       (sitesByDate[ds]=sitesByDate[ds]||[]).push(r.siteName||'(未設定)'); });
     Object.values(leaves||{}).forEach(l=>{ if(!l||l.workerName!==name) return; if(l.status==='pending'||l.status==='rejected') return; const ds=l.date||''; if(ds.indexOf(pre)!==0) return;
-      if((l.type||'paid')==='sick') sickByDate[ds]=(sickByDate[ds]||0)+(Number(l.days)||0);
+      const t=(l.type||'paid');
+      if(t==='sick') sickByDate[ds]=(sickByDate[ds]||0)+(Number(l.days)||0);
+      else if(t==='normal') normalByDate[ds]=(normalByDate[ds]||0)+(Number(l.days)||0);
       else leaveByDate[ds]=(leaveByDate[ds]||0)+(Number(l.days)||0); });
     const siteText=ds=>[...new Set(sitesByDate[ds]||[])].join('・');
     const today=todayStr(), startWd=new Date(y,m,1).getDay(), daysInMonth=new Date(y,m+1,0).getDate();
     let h='<div class="acal-head"><button class="acal-nav" id="atPrev">‹</button><span class="m">'+y+'年 '+(m+1)+'月</span><button class="acal-nav" id="atNext">›</button></div><div class="acal-grid">';
     ['日','月','火','水','木','金','土'].forEach(w=> h+='<div class="acal-wd">'+w+'</div>');
     for(let i=0;i<startWd;i++) h+='<div></div>';
-    let totDays=0, totUnit=0, totLeave=0, totSick=0;
+    let totDays=0, totUnit=0, totLeave=0, totSick=0, totNormal=0;
     for(let d=1; d<=daysInMonth; d++){
-      const ds=ymd(y,m,d), wu=unitByDate[ds], lv=leaveByDate[ds], sk=sickByDate[ds];
+      const ds=ymd(y,m,d), wu=unitByDate[ds], lv=leaveByDate[ds], sk=sickByDate[ds], nm=normalByDate[ds];
       const cls=['acal-day']; let inner='<div class="dn">'+d+'</div>'; let attr='';
       if(wu){ const st=siteText(ds); cls.push('worked'); inner+='<div class="st">'+esc(st)+'</div>';
         attr=' data-adate="'+ds+'" title="'+esc(st+'（工数'+round1(wu)+'日）')+'"'; totDays++; totUnit+=wu; }
       else if(lv){ cls.push('leave'); inner+='<div class="wu">有</div>'; attr=' data-adate="'+ds+'" title="有給休暇"'; totLeave+=lv; }
       else if(sk){ cls.push('sick'); inner+='<div class="wu">病</div>'; attr=' data-adate="'+ds+'" title="病欠"'; totSick+=sk; }
+      else if(nm){ cls.push('dayoff'); inner+='<div class="wu">公</div>'; attr=' data-adate="'+ds+'" title="普通休日"'; totNormal+=nm; }
       else if(holidays[ds]){ cls.push('holiday'); inner+='<div class="wu">休</div>'; }
       if(ds===today) cls.push('today');
       h+='<div class="'+cls.join(' ')+'"'+attr+'>'+inner+'</div>';
     }
     h+='</div>'; cal.innerHTML=h;
-    $('atSummary').innerHTML= name ? ('<b>'+esc(name)+'</b>　'+y+'年'+(m+1)+'月：出勤 <b>'+totDays+'</b> 日・工数計 <b>'+round1(totUnit)+'</b>'+(totLeave?'・有給 <b>'+round1(totLeave)+'</b> 日':'')+(totSick?'・病欠 <b>'+round1(totSick)+'</b> 日':'')) : '従業員を選んでください。';
+    $('atSummary').innerHTML= name ? ('<b>'+esc(name)+'</b>　'+y+'年'+(m+1)+'月：出勤 <b>'+totDays+'</b> 日・工数計 <b>'+round1(totUnit)+'</b>'+(totLeave?'・有給 <b>'+round1(totLeave)+'</b> 日':'')+(totSick?'・病欠 <b>'+round1(totSick)+'</b> 日':'')+(totNormal?'・普通休日 <b>'+round1(totNormal)+'</b> 日':'')) : '従業員を選んでください。';
     $('atDetail').textContent='';
     const prev=$('atPrev'), next=$('atNext');
     if(prev) prev.onclick=()=>{ atMonth=new Date(y,m-1,1); renderAttend(); };
@@ -1484,6 +1490,7 @@
       if(unitByDate[ds]) $('atDetail').innerHTML='📍 <b>'+label+'</b>：'+esc(siteText(ds))+' ／ 工数 '+round1(unitByDate[ds])+'日';
       else if(leaveByDate[ds]) $('atDetail').innerHTML='🏖️ <b>'+label+'</b>：有給休暇';
       else if(sickByDate[ds]) $('atDetail').innerHTML='🤒 <b>'+label+'</b>：病欠';
+      else if(normalByDate[ds]) $('atDetail').innerHTML='🏠 <b>'+label+'</b>：普通休日';
     });
   }
   function bindAttend(){ $('atWorker').onchange=()=>{ atWorker=$('atWorker').value; renderAttend(); }; }
