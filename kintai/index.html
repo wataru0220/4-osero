@@ -171,19 +171,41 @@
   .carfilters label{display:flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 11px; font-size:13px; font-weight:700; cursor:pointer}
   .carcal{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px}
   .ccal-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px}
-  .ccal-wd{text-align:center; font-size:12px; font-weight:800; color:var(--sub); padding:3px 0}
+  .ccal-wd{text-align:center; font-size:14px; font-weight:800; color:var(--sub); padding:4px 0}
   .ccal-wd.sun{color:#c0392b} .ccal-wd.sat{color:#1f6feb}
-  .ccell{min-height:66px; border:1px solid #eef1f6; border-radius:9px; padding:3px; background:#fafbfd; cursor:pointer; display:flex; flex-direction:column; gap:2px; overflow:hidden}
+  .ccell{min-height:96px; border:1px solid #eef1f6; border-radius:10px; padding:4px; background:#fafbfd; cursor:pointer; display:flex; flex-direction:column; gap:3px; overflow:hidden}
   .ccell.empty{background:transparent; border:0; cursor:default}
   .ccell.today{box-shadow:inset 0 0 0 2px var(--brand)}
-  .ccell .dn{font-size:13px; font-weight:800; line-height:1}
+  .ccell .dn{font-size:16px; font-weight:800; line-height:1}
   .ccell.sun .dn{color:#c0392b} .ccell.sat .dn{color:#1f6feb}
-  .cchip{font-size:10px; font-weight:800; border-radius:5px; padding:1px 3px; color:#fff; line-height:1.2;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:2px}
-  .cchip .sl{background:rgba(255,255,255,.3); border-radius:3px; padding:0 2px; font-size:9px}
+  .cchip{font-size:13px; font-weight:700; border-radius:6px; padding:2px 5px; color:#fff; line-height:1.3;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:3px}
+  .cchip .vn{font-weight:800}
+  .cchip .sl{font-size:10px; font-weight:800; opacity:.9}
+  .cchip .us{font-weight:600; opacity:.95}
+  /* 拡大表示：横スクロールで大きなカレンダー */
+  .carcal{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  .carcal.zoom .ccal-grid{min-width:700px}
+  .carcal.zoom .ccell{min-height:120px; padding:5px}
+  .carcal.zoom .ccell .dn{font-size:18px}
+  .carcal.zoom .cchip{font-size:15px; padding:3px 6px}
+  .carcal.zoom .cchip .sl{font-size:12px}
+  .zoombtn{background:#fff; border:1.5px solid var(--brand); color:var(--brand); border-radius:10px; padding:0 12px; height:40px; font-size:14px; font-weight:800; cursor:pointer}
+  .zoombtn.on{background:var(--brand); color:#fff}
+  .carzoomhint{font-size:12px; color:var(--sub); margin:6px 2px 0; display:none}
+  .carcal.zoom + .carzoomhint{display:block}
+  /* スマホ（通常表示）：車両名が切れないよう「車両名／時間帯」の2段に。利用者は拡大表示・日別で確認 */
+  @media(max-width:480px){
+    .carcal:not(.zoom){padding:6px}
+    .carcal:not(.zoom) .ccal-grid{gap:2px}
+    .carcal:not(.zoom) .ccell{padding:2px}
+    .carcal:not(.zoom) .cchip{font-size:12px; padding:2px 1px; flex-direction:column; gap:0; line-height:1.15; text-align:center}
+    .carcal:not(.zoom) .cchip .sl{font-size:10px}
+    .carcal:not(.zoom) .cchip .us{display:none}
+  }
   .cchip.maint{background:repeating-linear-gradient(45deg,#475569,#475569 5px,#334155 5px,#334155 10px)}
-  .cchip.more{background:#eef2f7; color:var(--sub); justify-content:center}
-  .carlegend{display:flex; gap:10px; flex-wrap:wrap; font-size:11.5px; color:var(--sub); margin:9px 2px 0}
+  .cchip.more{background:#eef2f7; color:var(--sub); justify-content:center; font-weight:800}
+  .carlegend{display:flex; gap:12px; flex-wrap:wrap; font-size:13px; color:var(--sub); margin:9px 2px 0}
   .carlegend span{display:flex; align-items:center; gap:5px}
   .carlegend .sw{width:12px; height:12px; border-radius:4px}
   /* 社用車：車両ピッカー・時間帯 */
@@ -213,7 +235,7 @@
   /* 社用車：これからの予定リスト */
   .carrow{display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px}
   .carrow .cbadge{width:42px; min-width:42px; height:42px; border-radius:10px; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:800; line-height:1}
-  .carrow .cbadge .ci{font-size:18px} .carrow .cbadge .cs{font-size:9px; margin-top:1px; background:rgba(255,255,255,.28); border-radius:3px; padding:0 3px}
+  .carrow .cbadge .cs{font-size:15px; font-weight:800}
   .carrow .cbadge.maint{background:repeating-linear-gradient(45deg,#475569,#475569 5px,#334155 5px,#334155 10px)}
   .carrow .cmain{flex:1; min-width:0}
   .carrow .cmain .cd{font-size:13px; font-weight:800}
@@ -366,15 +388,18 @@
         <button type="button" id="carNext" aria-label="次の月">›</button>
       </div>
     </div>
-    <div class="carfilters" id="carFilters"></div>
-    <div class="carcal">
+    <div class="carfilters" id="carFilters">
+    </div>
+    <div style="margin:0 0 8px"><button type="button" class="zoombtn" id="carZoom">🔍 カレンダーを拡大</button></div>
+    <div class="carcal" id="carCalBox">
       <div class="ccal-grid" id="carCalWd"></div>
       <div class="ccal-grid" id="carCalDays" style="margin-top:4px"></div>
     </div>
+    <div class="carzoomhint">↔ 拡大中：左右にスクロールして見られます。もう一度押すと元に戻ります。</div>
     <div class="carlegend">
-      <span><span class="sw" style="background:#2563eb"></span>軽トラック</span>
-      <span><span class="sw" style="background:#16a34a"></span>軽バン</span>
-      <span><span class="sw" style="background:#d97706"></span>ダンプ</span>
+      <span><span class="sw" style="background:#2563eb"></span><b style="color:#2563eb">軽トラ</b></span>
+      <span><span class="sw" style="background:#16a34a"></span><b style="color:#16a34a">バン</b></span>
+      <span><span class="sw" style="background:#d97706"></span><b style="color:#d97706">ダンプ</b></span>
       <span><span class="sw" style="background:repeating-linear-gradient(45deg,#475569,#475569 4px,#334155 4px,#334155 8px)"></span>車検・修理など</span>
       <span>前＝午前／後＝午後／全＝終日　日をタップで予約</span>
     </div>
@@ -941,9 +966,9 @@
   //  社用車予約（勤怠と同じ Firebase の kintai 配下に保存＝全端末で共有）
   // ========================================================================
   const CAR_VEHICLES = (CFG.vehicles && CFG.vehicles.length) ? CFG.vehicles : [
-    { key:'truck', name:'軽トラック', icon:'🛻', color:'#2563eb' },
-    { key:'van',   name:'軽バン',     icon:'🚐', color:'#16a34a' },
-    { key:'dump',  name:'ダンプ',     icon:'🚛', color:'#d97706' }
+    { key:'truck', name:'軽トラ', icon:'', color:'#2563eb' },
+    { key:'van',   name:'バン',   icon:'', color:'#16a34a' },
+    { key:'dump',  name:'ダンプ', icon:'', color:'#d97706' }
   ];
   const CVMAP={}; CAR_VEHICLES.forEach(v=>CVMAP[v.key]=v);
   let carEntries={}, carVehicles={}, carFilter={}, carCalMonth=null, carDayDate=null;
@@ -987,7 +1012,7 @@
       const sh=carShakenInfo(v), ins=carInsInfo(v), nm=carNextMaint(vd.key);
       const el=document.createElement('div'); el.className='vcard';
       el.innerHTML=
-        '<div class="vh"><span class="ic">'+vd.icon+'</span><span class="dot" style="background:'+vd.color+'"></span>'+esc(vd.name)+
+        '<div class="vh"><span class="dot" style="background:'+vd.color+'"></span><span style="color:'+vd.color+'">'+esc(vd.name)+'</span>'+
           '<button class="cog" data-veh="'+vd.key+'">⚙️</button></div>'+
         '<div class="vrow"><span class="lbl">車検</span>'+(v.shaken?'<span class="val">'+cFmtDot(v.shaken)+'</span>':'')+'<span class="pill '+sh.cls+'">'+sh.txt+'</span></div>'+
         '<div class="vrow"><span class="lbl">保険</span>'+(v.ins_company?'<span class="val">'+esc(v.ins_company)+'</span>':'')+'<span class="pill '+ins.cls+'">'+ins.txt+'</span></div>'+
@@ -1000,7 +1025,7 @@
   function renderCarFilters(){
     const box=$('carFilters'); box.innerHTML='';
     CAR_VEHICLES.forEach(vd=>{ const l=document.createElement('label');
-      l.innerHTML='<input type="checkbox" '+(carFilter[vd.key]?'checked':'')+' data-f="'+vd.key+'"> '+vd.icon+' '+esc(vd.name);
+      l.innerHTML='<input type="checkbox" '+(carFilter[vd.key]?'checked':'')+' data-f="'+vd.key+'"> <span style="color:'+vd.color+'; font-weight:800">'+esc(vd.name)+'</span>';
       box.appendChild(l); });
     box.querySelectorAll('[data-f]').forEach(c=> c.onchange=()=>{ carFilter[c.dataset.f]=c.checked; renderCarCal(); });
   }
@@ -1025,8 +1050,8 @@
         return (CAR_VEHICLES.findIndex(v=>v.key===a.vehicle)-CAR_VEHICLES.findIndex(v=>v.key===b.vehicle))||(o[a.slot]-o[b.slot]); });
       list.slice(0,3).forEach(en=>{ const vd=CVMAP[en.vehicle]||{color:'#64748b',icon:'🚗'};
         const sl=en.slot==='am'?'前':(en.slot==='pm'?'後':'全');
-        if(en.kind==='maint') html+='<div class="cchip maint"><span class="sl">'+sl+'</span>🔧'+esc(en.mtype||'整備')+'</div>';
-        else html+='<div class="cchip" style="background:'+vd.color+'"><span class="sl">'+sl+'</span>'+vd.icon+esc(en.user||'')+'</div>'; });
+        if(en.kind==='maint') html+='<div class="cchip maint"><span class="vn">'+esc(en.mtype||'整備')+'</span><span class="sl">'+sl+'</span></div>';
+        else html+='<div class="cchip" style="background:'+vd.color+'"><span class="vn">'+esc(vd.name)+'</span><span class="sl">'+sl+'</span>'+(en.user?'<span class="us">'+esc(en.user)+'</span>':'')+'</div>'; });
       if(list.length>3) html+='<div class="cchip more">＋'+(list.length-3)+'件</div>';
       cell.innerHTML=html; cell.onclick=(x=>()=>openCarDay(x))(ds); grid.appendChild(cell);
     }
@@ -1044,12 +1069,12 @@
       const dd=cParseList(e.date), w=['日','月','火','水','木','金','土'][dd.getDay()];
       const dlabel=(dd.getMonth()+1)+'/'+dd.getDate()+'('+w+')';
       if(e.kind==='maint'){
-        return '<div class="carrow"><div class="cbadge maint"><span class="ci">🔧</span><span class="cs">'+cSlotTag(e.slot)+'</span></div>'+
+        return '<div class="carrow"><div class="cbadge maint"><span class="cs">'+cSlotTag(e.slot)+'</span></div>'+
           '<div class="cmain"><div class="cd">'+dlabel+'　'+esc(vd.name)+'</div><div class="cu">'+esc(e.mtype||'整備')+(e.note?'・'+esc(e.note):'')+'（'+cSlotLabel(e.slot)+'）</div></div>'+
           '<div class="cbtns"><button class="edit" data-medit="'+e.id+'">変更</button><button class="del" data-cdel="'+e.id+'">削除</button></div></div>';
       }
-      return '<div class="carrow"><div class="cbadge" style="background:'+vd.color+'"><span class="ci">'+vd.icon+'</span><span class="cs">'+cSlotTag(e.slot)+'</span></div>'+
-        '<div class="cmain"><div class="cd">'+dlabel+'　'+esc(vd.name)+'</div><div class="cu">'+esc(e.user||'')+(e.purpose?'・'+esc(e.purpose):'')+'（'+cSlotLabel(e.slot)+'）</div></div>'+
+      return '<div class="carrow"><div class="cbadge" style="background:'+vd.color+'"><span class="cs">'+cSlotTag(e.slot)+'</span></div>'+
+        '<div class="cmain"><div class="cd" style="color:'+vd.color+'">'+esc(vd.name)+'　<span style="color:var(--ink)">'+dlabel+'</span></div><div class="cu">'+esc(e.user||'')+(e.purpose?'・'+esc(e.purpose):'')+'（'+cSlotLabel(e.slot)+'）</div></div>'+
         '<div class="cbtns"><button class="edit" data-redit="'+e.id+'">変更</button><button class="del" data-cdel="'+e.id+'">削除</button></div></div>';
     }).join('');
     box.querySelectorAll('[data-redit]').forEach(b=> b.onclick=()=>{ const e=carEntries[b.dataset.redit]; if(e) openReserveModal(Object.assign({id:b.dataset.redit},e)); });
@@ -1065,7 +1090,7 @@
     $('carDayTitle').textContent=cFmtJ(ds);
     const tb=$('carDayBody'); tb.innerHTML='';
     CAR_VEHICLES.forEach(vd=>{ const tr=document.createElement('tr');
-      const td0=document.createElement('td'); td0.innerHTML='<div class="vname"><span class="ic">'+vd.icon+'</span>'+esc(vd.name)+'</div>'; tr.appendChild(td0);
+      const td0=document.createElement('td'); td0.innerHTML='<div class="vname" style="color:'+vd.color+'"><span class="dot" style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+vd.color+'"></span>'+esc(vd.name)+'</div>'; tr.appendChild(td0);
       tr.appendChild(carSlotCell(vd,ds,'am')); tr.appendChild(carSlotCell(vd,ds,'pm')); tb.appendChild(tr); });
   }
   function carSlotCell(vd,ds,slot){ const td=document.createElement('td');
@@ -1085,7 +1110,7 @@
   // ---- 車両ピッカー・セグメント ----
   function renderVpick(id, selKey, cb){ const box=$(id); box.innerHTML='';
     CAR_VEHICLES.forEach(vd=>{ const b=document.createElement('button'); b.type='button';
-      b.innerHTML='<span class="ic">'+vd.icon+'</span>'+esc(vd.name);
+      b.innerHTML='<span style="font-size:16px; font-weight:800; color:'+vd.color+'">'+esc(vd.name)+'</span>';
       if(vd.key===selKey){ b.className='on'; b.style.borderColor=vd.color; b.style.color=vd.color; }
       b.onclick=()=>{ cb(vd.key); renderVpick(id, vd.key, cb); }; box.appendChild(b); });
   }
@@ -1135,7 +1160,7 @@
   }
   // ---- 車両情報モーダル ----
   function openVehModal(key){ const vd=CVMAP[key], v=carVehicles[key]||{};
-    $('vehTitle').textContent='⚙️ '+vd.icon+' '+vd.name;
+    $('vehTitle').textContent='⚙️ '+vd.name+' の情報';
     $('vKey').value=key; $('vPlate').value=v.plate||''; $('vShaken').value=v.shaken||'';
     vIns=v.ins_status||'加入'; $('vInsCo').value=v.ins_company||''; $('vInsNo').value=v.ins_no||'';
     $('vInsExp').value=v.ins_exp||''; $('vNote').value=v.note||'';
@@ -1174,8 +1199,17 @@
     [...$('tabbar').children].forEach(b=> b.classList.toggle('on', b.dataset.view===v));
     if(v==='car') renderCar();
   }
+  function setCarZoom(on){
+    $('carCalBox').classList.toggle('zoom', on);
+    $('carZoom').classList.toggle('on', on);
+    $('carZoom').textContent = on ? '🔍 元の大きさに戻す' : '🔍 カレンダーを拡大';
+    try{ localStorage.setItem('kintai_car_zoom', on?'1':'0'); }catch(_){}
+  }
   function initCar(){
     renderCarFilters(); bindCarModals();
+    let z=false; try{ z=localStorage.getItem('kintai_car_zoom')==='1'; }catch(_){}
+    setCarZoom(z);
+    $('carZoom').onclick=()=> setCarZoom(!$('carCalBox').classList.contains('zoom'));
     $('tabbar').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) switchView(b.dataset.view); });
   }
   function subscribeCar(){
