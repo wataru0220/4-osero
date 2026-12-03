@@ -243,9 +243,26 @@
   <span class="sp"></span>
   <button class="helpbtn" id="installBtn" type="button" style="display:none">⬇️ アプリにする</button>
   <button class="helpbtn" id="passChangeBtn" type="button">🔑 パスコード変更</button>
+  <button class="helpbtn" id="reloadBtn" type="button" onclick="kintaiReload()">🔄 更新</button>
   <button class="helpbtn" id="helpBtn" type="button">❓ 使い方</button>
   <a href="index.html">＋ 入力フォームへ</a>
 </header>
+<script>
+// 🔄 更新：アプリ（PWA）を最新版に読み込み直す（Service Worker を更新してから再読み込み）
+function kintaiReload(){
+  var b=document.getElementById('reloadBtn'); if(b){ b.disabled=true; b.textContent='🔄 更新中…'; }
+  var done=false; var go=function(){ if(done) return; done=true; location.reload(); };
+  try{
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.getRegistrations()
+        .then(function(rs){ return Promise.all(rs.map(function(r){ return r.update().catch(function(){}); })); })
+        .then(go, go);
+      setTimeout(go, 2500); return;
+    }
+  }catch(e){}
+  go();
+}
+</script>
 
 <div class="wrap">
   <div class="tabs">

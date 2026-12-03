@@ -253,11 +253,28 @@
 <header>
   <div class="hdrbtns">
     <button class="helpbtn" id="installBtn" type="button" style="display:none">⬇️ アプリにする</button>
+    <button class="helpbtn" id="reloadBtn" type="button" onclick="kintaiReload()">🔄 更新</button>
     <button class="helpbtn" id="helpBtn" type="button">❓ 使い方</button>
   </div>
   <h1>🏗️ 勤務管理</h1>
   <div class="who" id="whoLine">読み込み中…</div>
 </header>
+<script>
+// 🔄 更新：アプリ（PWA）を最新版に読み込み直す（Service Worker を更新してから再読み込み）
+function kintaiReload(){
+  var b=document.getElementById('reloadBtn'); if(b){ b.disabled=true; b.textContent='🔄 更新中…'; }
+  var done=false; var go=function(){ if(done) return; done=true; location.reload(); };
+  try{
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.getRegistrations()
+        .then(function(rs){ return Promise.all(rs.map(function(r){ return r.update().catch(function(){}); })); })
+        .then(go, go);
+      setTimeout(go, 2500); return;
+    }
+  }catch(e){}
+  go();
+}
+</script>
 
 <!-- アプリにする（インストール可能なときだけ自動表示） -->
 <div id="installBar">
@@ -876,6 +893,7 @@
     {t:'報告を削除する', k:'削除 消す 取り消し', a:'「最近の報告（自分）」で「🗑削除」を押すと、その報告を削除できます（確認あり）。'},
     {t:'有給休暇・病欠を申請する', k:'有給 有休 休暇 病欠 病気 欠勤 残 日数 申請 承認 半日 1週間', a:'画面下の「休暇の申請」で「🏖️有給休暇」か「🤒病欠」を選びます。有給は希望日（1週間以上先）を選んで申請→管理者の承認で残日数から引かれます。病欠は当日・過去の日を選んで登録でき（残日数の対象外）、そのまま記録されます。終日/半日も選べます。'},
     {t:'アプリにする（ホーム画面に追加）', k:'アプリにする ホーム画面 アイコン インストール アプリ pwa 追加', a:'右上の「⬇️アプリにする」を押すと追加できます（Android/PCは1タップ）。iPhoneはSafariの共有ボタン→「ホーム画面に追加」。次回からアイコンで全画面起動できます。'},
+    {t:'画面を最新にする（🔄更新）', k:'更新 最新 再読み込み リロード 新しい 反映 古い', a:'右上の「🔄 更新」を押すと、アプリを最新版に読み込み直します。ホーム画面のアプリで新しい機能が出てこないときや、表示がおかしいときに押してください。'},
     {t:'報告できない・保存されないとき', k:'保存 できない エラー 接続 オフライン firebase 未設定 失敗', a:'「Firebase未設定」と出るときは管理者に連絡してください。電波が悪いと送信に失敗します。電波の良い場所でもう一度お試しください。'}
   ];
   function renderHelp(){
