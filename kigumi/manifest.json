@@ -1,0 +1,18 @@
+{
+  "name": "棟梁の木組みパズル",
+  "short_name": "木組みパズル",
+  "description": "仕口と番付を読んで、東屋から五重塔まで15棟の骨組みを建てるパズル",
+  "lang": "ja",
+  "id": "/4-osero/kigumi/index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffd22e",
+  "theme_color": "#1d4482",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
