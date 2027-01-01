@@ -41,6 +41,11 @@
     return { t, n, rise: H / n, run: r.len / m, wide: r.wide, H, s: C.segOf(p, s), e: C.segOf(p, e), cut: h => { const i = t.findIndex(q => q.top > h); return i < 0 ? null : cut(r.len * i / m, r.len); } };
   }
   const put = (k, f) => { if (memo.has(k)) return memo.get(k); const v = f(); if (memo.size > 300) memo.clear(); memo.set(k, v); return v; };
+  // 部品の階段の形。[輪郭, 上り口, 上がりきり]
+  const shape = (type, w, d) => { const b = Math.min(Math.min(w, d) / (w > d * 1.2 || d > w * 1.2 ? 1 : 2), 910); return { stI: [[[0, 0], [w, 0], [w, d], [0, d]], [2, 0, 1], [0, 0, 1]], stL: [[[0, 0], [w, 0], [w, b], [b, b], [b, d], [0, d]], [4, 0, 1], [1, 0, 1]], stU: [[[0, 0], [w, 0], [w, d], [0, d]], [2, .5, 1], [2, 0, .5]] }[type]; };
+  C.itemSteps = t => t.st >= 2 && t.st <= 40 ? Math.round(t.st) : 14;
+  // 段数を変えた部品の階段の段（部品の中の座標）
+  C.itemTreads = (type, w, d, n) => put('t' + [type, w, d, n], () => { const q = shape(type, w, d); return make(q[0], q[1], q[2], 2900, n).t.map(t => ({ p: t.p, c: t.c })); });
   const stItems = F => F.items.filter(t => root.PARTS && (root.PARTS.LIST[t.type] || {}).stair);
   // k階から上る階段の部屋か（一番上の階の「階段」は、下からの吹き抜け）
   C.climbs = (P, k, r) => r.type === 'kaidan' && (k === 0 || !!(P.floors[k + 1] && P.floors[k + 1].rooms.length)) && !stItems(P.floors[k]).some(t => C.inside(r.p, t.x, t.y));
@@ -49,7 +54,7 @@
   C.stairs = function (P, k) {
     const F = P.floors[k]; if (!F) return []; const o = [];
     for (const r of F.rooms) if (C.climbs(P, k, r)) { const g = C.ends(P, k, r); o.push(Object.assign({}, put('m' + JSON.stringify([r.p, g.s, g.e, P.floorH, g.k || 0]), () => make(r.p, g.s, g.e, P.floorH, g.k)), { o: r, room: 1, p: r.p })); }
-    for (const t of stItems(F)) { const w = t.w, d = t.d, T = root.PARTS.toWorld(t), b = Math.min(Math.min(w, d) / (w > d * 1.2 || d > w * 1.2 ? 1 : 2), 910), q = { stI: [[[0, 0], [w, 0], [w, d], [0, d]], [2, 0, 1], [0, 0, 1]], stL: [[[0, 0], [w, 0], [w, b], [b, b], [b, d], [0, d]], [4, 0, 1], [1, 0, 1]], stU: [[[0, 0], [w, 0], [w, d], [0, d]], [2, .5, 1], [2, 0, .5]] }[t.type]; if (!q) continue; const p = q[0].map(a => T(a[0], a[1])); o.push(Object.assign({}, put('i' + JSON.stringify([p, q[1], q[2], P.floorH]), () => make(p, q[1], q[2], P.floorH, 14)), { o: t, p })); }
+    for (const t of stItems(F)) { const T = root.PARTS.toWorld(t), q = shape(t.type, t.w, t.d), n = C.itemSteps(t); if (!q) continue; const p = q[0].map(a => T(a[0], a[1])); o.push(Object.assign({}, put('i' + JSON.stringify([p, q[1], q[2], P.floorH, n]), () => make(p, q[1], q[2], P.floorH, n)), { o: t, p })); }
     return o;
   };
   // 上の階の床に開ける穴（頭がつかえる高さになる段から先）

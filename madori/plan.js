@@ -56,7 +56,7 @@
     const auto = !(o && o.fill); o = Object.assign({ w: .8, stroke: '#4a5158', fill: tint(it.type, d) }, o); let nth = 0; if (auto && it.type === 'tree') g.arc(it.x, it.y, it.w * .36, 0, 6.2832, { fill: pale(o.fill), stroke: null });
     const T = root.PARTS.toWorld(it), a = it.r * Math.PI / 180, ell = (cx, cy, rx, ry) => { const p = []; for (let i = 0; i < 28; i++) { const t = i / 28 * 6.2832; p.push(T(cx + Math.cos(t) * rx, cy + Math.sin(t) * ry)); } return p; };
     const line = Object.assign({}, o, { fill: null });
-    for (const s of d.d2(it.w, it.d)) { if (auto && 'rce'.includes(s[0]) && nth++ === 1 && !d.stair) o = Object.assign({}, o, { fill: pale(o.fill) }); switch (s[0]) {
+    for (const s of d.d2(it.w, it.d, it)) { if (auto && 'rce'.includes(s[0]) && nth++ === 1 && !d.stair) o = Object.assign({}, o, { fill: pale(o.fill) }); switch (s[0]) {
       case 'r': {
         const [, x, y, w, h] = s, r = Math.min(s[5] || 0, w / 2, h / 2); let p = [];
         if (!r) p = [T(x, y), T(x + w, y), T(x + w, y + h), T(x, y + h)];

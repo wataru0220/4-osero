@@ -30,7 +30,7 @@
   Mesh.prototype.item = function (it, z0) {
     const d = root.PARTS.LIST[it.type]; if (!d) return;
     const T = root.PARTS.toWorld(it), P = (x, y, z) => { const p = T(x, y); return [p[0], p[1], z + z0]; }; z0 += it.z != null ? it.z : d.z > 2100 && this.ceil ? this.ceil - 2400 + d.z : (d.z || 0);
-    for (const s of d.d3(it.w, it.d, it.h)) {
+    for (const s of d.d3(it.w, it.d, it.h, it)) {
       if (s[0] === 'b') this.box(T, s[1], s[2], s[3] + z0, s[1] + s[4], s[2] + s[5], s[3] + z0 + s[6], s[7], s[8]);
       else if (s[0] === 't') { const [, x, y, z, w, e, h, ix, iy, c] = s, a = [P(x, y, z), P(x + w, y, z), P(x + w, y + e, z), P(x, y + e, z)], b = [P(x + ix, y + iy, z + h), P(x + w - ix, y + iy, z + h), P(x + w - ix, y + e - iy, z + h), P(x + ix, y + e - iy, z + h)]; for (let i = 0; i < 4; i++) this.quad(a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i], c); this.quad(b[0], b[1], b[2], b[3], c); }
       else if (s[0] === 'p') { const p = s[1], a = p.map(q => P(q[0], q[1], s[2])), b = p.map(q => P(q[0], q[1], s[3])); for (let i = 0; i < p.length; i++) { const j = (i + 1) % p.length; this.quad(a[i], a[j], b[j], b[i], '#f1ede4'); } for (let i = 1; i + 1 < p.length; i++) { this.tri(b[0], b[i], b[i + 1], s[4], s[5]); this.tri(a[0], a[i], a[i + 1], '#f1ede4'); } }

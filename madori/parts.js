@@ -58,10 +58,10 @@
     }
   };
   const stair = id => ({
-    d3: (w, d, h) => TREADS[id](w, d).map((p, i) => ['p', p, Math.max(0, h / 14 * (i + 1) - 260), h / 14 * (i + 1), WD, G]),
-    d2: (w, d) => {
-      const T = TREADS[id](w, d), o = T.map(p => ['pg', p]), c = p => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
-      const m = T.map(c); o.push(['pl', m]); const a = m[m.length - 1], z = m[m.length - 2], l = Math.hypot(a[0] - z[0], a[1] - z[1]) || 1, ux = (a[0] - z[0]) / l, uy = (a[1] - z[1]) / l;
+    d3: (w, d, h, it) => { const n = it ? root.CORE.itemSteps(it) : 14, z = i => h / n * (i + 1); return n === 14 ? TREADS[id](w, d).map((p, i) => ['p', p, Math.max(0, z(i) - 260), z(i), WD, G]) : root.CORE.itemTreads(id, w, d, n).flatMap((t, i) => root.CORE.traps(t.p, []).map(p => ['p', p, Math.max(0, z(i) - 260), z(i), WD, G])); },
+    d2: (w, d, it) => {
+      const n = it ? root.CORE.itemSteps(it) : 14, N = n === 14 ? null : root.CORE.itemTreads(id, w, d, n), T = N ? N.map(t => t.p) : TREADS[id](w, d), o = T.map(p => ['pg', p]), c = p => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
+      const m = N ? N.map(t => t.c) : T.map(c); o.push(['pl', m]); const a = m[m.length - 1], z = m[m.length - 2] || [a[0], a[1] + 1], l = Math.hypot(a[0] - z[0], a[1] - z[1]) || 1, ux = (a[0] - z[0]) / l, uy = (a[1] - z[1]) / l;
       o.push(['pl', [[a[0] - ux * 110 - uy * 70, a[1] - uy * 110 + ux * 70], a, [a[0] - ux * 110 + uy * 70, a[1] - uy * 110 - ux * 70]]], ['c', m[0][0], m[0][1], 35]);
       return o;
     }
