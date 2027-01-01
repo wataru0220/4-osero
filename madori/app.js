@@ -121,7 +121,7 @@
   function overlay(g) {
     const o = cur(), box = (x, y, c) => g.poly(C.rect(x - hs(), y - hs(), hs() * 2, hs() * 2), { fill: '#fff', stroke: c || SELC, w: 2 });
     if (o) {
-      if (sel.t === 'room') { g.poly(o.p, { stroke: SELC, w: 3 }); handles(o).forEach(h => h.e == null ? box(h.x, h.y) : g.arc(h.x, h.y, hs(), 0, 6.2832, { fill: SELC, stroke: '#fff', w: 1.5 })); }
+      if (sel.t === 'room') { g.poly(o.p, { stroke: SELC, w: 3 }); handles(o).forEach(h => h.e == null ? box(h.x, h.y) : g.arc(h.x, h.y, hs(), 0, 6.2832, { fill: SELC, stroke: '#fff', w: 1.5 })); if (tool === 'select' && !C.isRect(o.p) && o.p.length <= 20) { const cw = sgn(o.p) > 0 ? 1 : -1; o.p.forEach((a, i) => { const b = o.p[(i + 1) % o.p.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, z = 19 / cam.s * cw; g.text(String(i + 1), (a[0] + b[0]) / 2 - (b[1] - a[1]) / L * z, (a[1] + b[1]) / 2 + (b[0] - a[0]) / L * z, { size: 1, min: 13, bold: 1, halo: '#fff', fill: SELC }); }); } if (shp === 'add') g.poly(o.p, { stroke: '#e07b00', w: 5 }); else if (shp) o.p.forEach(a => g.arc(a[0], a[1], hs() * 1.9, 0, 6.2832, { stroke: '#e07b00', w: 3 })); }
       if (sel.t === 'item') { const T = PARTS.toWorld(o); g.poly([T(0, 0), T(o.w, 0), T(o.w, o.d), T(0, o.d)], { stroke: SELC, w: 2.5 }); const a = T(o.w / 2, o.d), h = rotH(o); g.line(a[0], a[1], h[0], h[1], { stroke: SELC, w: 1.5 }); g.arc(h[0], h[1], hs() * 1.2, 0, 6.2832, { fill: SELC, stroke: '#fff', w: 1.5 }); }
       if (sel.t === 'open') { const q = D.opens.find(q => q.o === o); if (q && q.wall) g.poly(PL.wallQuad(q.wall, q.s0, q.s1, q.wall.T + 130), { stroke: SELC, w: 2.5, fill: 'rgba(31,127,196,.12)' }); else g.arc(o.x, o.y, 260, 0, 6.2832, { stroke: SELC, w: 2.5 }); }
       if (sel.t === 'wall' || sel.t === 'dim') { g.line(o.x1, o.y1, o.x2, o.y2, { stroke: SELC, w: 3 }); box(o.x1, o.y1); box(o.x2, o.y2); }
@@ -144,6 +144,7 @@
     if (drag && drag.k === 'open') { const d = drag, w = d.b.wall, l = Math.min(d.a, d.z), h = Math.max(d.a, d.z), at = s => [w.x1 + w.dx * s, w.y1 + w.dy * s]; if (h - l > 1) { g.poly(PL.wallQuad(w, l, h, w.T + 60), { fill: '#ffe100', stroke: '#8a7a00', w: 1 }); PL.dim(g, ...at(l), ...at(h), 330, '#7a6a00'); } else g.arc(...at(l), hs() * 1.2, 0, 6.2832, { fill: '#ffe100', stroke: '#8a7a00', w: 1.5 }); }
     if (drag && drag.k === 'dir') { const q = D.opens.find(q => q.o.id === drag.id); if (q && q.wall) PL.open(g, q, '#d0342c'); }
     if (drag && drag.line) { const l = drag.line; g.line(l[0], l[1], l[2], l[3], { stroke: SELC, w: tool === 'wall' ? 5 : 2 }); PL.dim(g, l[0], l[1], l[2], l[3], 200, SELC); }
+    { const re = reId && tool === 'poly' && F().rooms.find(r => r.id === reId); if (re) g.poly(re.p, { stroke: '#e07b00', w: 2.5, dash: [8, 5] }); }
     if (poly.length) { const p = poly.concat(hover && hover.p ? [hover.p] : []); if (poly.length > 2) { const c = closed(); g.poly(c, { fill: crossed(c) ? 'rgba(217,45,32,.12)' : 'rgba(31,127,196,.14)', stroke: SELC, w: 1.5, dash: [6, 4] }); } g.poly(p, { open: 1, stroke: SELC, w: 2.5 }); for (let i = 1; i < poly.length; i++) PL.dim(g, ...poly[i - 1], ...poly[i], 180, SELC); poly.forEach((q, i) => i ? g.arc(q[0], q[1], hs() * .7, 0, 6.2832, { fill: SELC, stroke: '#fff' }) : box(q[0], q[1], '#c2452d')); if (p.length > poly.length) PL.dim(g, ...p[p.length - 2], ...p[p.length - 1], 180, SELC); }
     if (calib) calib.pts.forEach(p => { g.line(p[0] - hs() * 2, p[1], p[0] + hs() * 2, p[1], { stroke: '#c2452d', w: 2 }); g.line(p[0], p[1] - hs() * 2, p[0], p[1] + hs() * 2, { stroke: '#c2452d', w: 2 }); });
     if (hover && !drag && !calib) {
@@ -218,6 +219,58 @@
   }
   const ghost = (x, y) => { const d = LIST[pick.item], it = { id: C.uid(), type: pick.item, x, y, r: ghostRot || 0, w: d.w, d: d.d, h: d.h, f: ghostFlip }; if (d.stair) { it.x = sn(x - d.w / 2) + d.w / 2; it.y = sn(y - d.d / 2) + d.d / 2; return it; } return stick(it, ghostRot == null); };
 
+  // ---- 描いた後の直し（建具・部品の種類、部屋の形） ---- shp=形を直す操作の途中、square=直角のまま動かす、pk=種類の一覧を開いているもの
+  let shp = null, square = true, pk = '', reId = null;
+  const sgn = p => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0), axis = (a, b) => Math.abs(a[0] - b[0]) < .5 ? 0 : Math.abs(a[1] - b[1]) < .5 ? 1 : -1;
+  const flat = (a, b, c) => Math.abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) <= Math.hypot(b[0] - a[0], b[1] - a[1]) * .5;
+  const clean = p => { let q = p.map(a => a.slice()), n; do { n = q.length; q = q.filter((a, i) => { const b = q[(i + 1) % q.length]; return q.length < 3 || Math.hypot(a[0] - b[0], a[1] - b[1]) >= 1; }); } while (q.length < n); return q; };
+  // まっすぐ続く辺の一部だけを動かすときは、境目に段を作る
+  function split(p, e) { const n = p.length, a = p[e], b = p[(e + 1) % n], f = flat(p[(e + n - 1) % n], a, b), g = flat(a, b, p[(e + 2) % n]); if (f) { p.splice(e, 0, a.slice()); e++; } if (g) p.splice(e + 1, 0, b.slice()); return [e, f || g]; }
+  const right = (p, i) => { const n = p.length, a = axis(p[(i + n - 1) % n], p[i]), b = axis(p[i], p[(i + 1) % n]); return a >= 0 && b >= 0 && a !== b; };
+  function grab(o, h) { const p = o.p, n = p.length; if (h.e != null) { const [e, s] = split(p, h.e); return { h: { e }, solo: s }; } if (!square || !right(p, h.i)) return { h: { i: h.i } }; const [e, s] = split(p, (h.i + n - 1) % n), i = (e + 1) % p.length, t = split(p, i); return { h: { i: t[0] === i ? i : t[0] }, solo: s || t[1], sq: 1 }; }
+  const lostN = () => D.opens.filter(q => !q.wall).length;
+  // 形を変えたあとの確認。線が交わる形は元に戻す
+  function shaped(o, n0, msg) { o.p = clean(o.p); if (o.p.length < 3 || C.area(o.p) < 5e4 || crossed(o.p)) { P = JSON.parse(snap0); refresh(); toast('その形にはできないので、元に戻しました'); return false; } F().rooms = F().rooms.filter(r => C.area(r.p) > 1e4); commit(); const l = lostN() - n0; if (l > 0) toast(`建具が${l}か所、壁からはずれました（赤い丸）。選んで、壁の上へ動かしてください`); else if (msg) toast(msg); return true; }
+  // 辺の長さを数字で直す
+  function edgeLen(o, i, v) {
+    const n0 = lostN(), link = linkWalls, go = l => { linkWalls = l; const o = cur(), n = o.p.length, a = o.p[i], b = o.p[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), j = (i + 1) % n, x = a[0] + (b[0] - a[0]) / L * v, y = a[1] + (b[1] - a[1]) / L * v, r = right(o.p, j); doHandle({ raw: 1, o0: JSON.parse(JSON.stringify(F())), h: r ? { e: j } : { i: j } }, x, y, {}); linkWalls = link; };
+    const s0 = F().rooms.map(r => Math.sign(sgn(r.p))); go(link); if (F().rooms.some((r, q) => r.id !== o.id && (Math.sign(sgn(r.p)) !== s0[q] || C.area(r.p) < 1e5))) { P = JSON.parse(snap0); go(false); } derive(); shaped(cur(), n0);
+  }
+  function shapeAt(x, y) {
+    const o = cur(), m = shp, t = 34 / cam.s, n0 = lostN(); if (!o || sel.t !== 'room') { shp = null; return hintUi(); } const p = o.p, n = p.length;
+    if (m === 'add') {
+      let b = null, bd = t; p.forEach((a, i) => { const c = p[(i + 1) % n], d = C.segDist(x, y, a[0], a[1], c[0], c[1]); if (d < bd) { bd = d; b = i; } }); if (b == null) return toast('部屋の線の上を指定してください');
+      const a = p[b], c = p[(b + 1) % n], L = Math.hypot(c[0] - a[0], c[1] - a[1]), u = [(c[0] - a[0]) / L, (c[1] - a[1]) / L], s = (sn(x) - a[0]) * u[0] + (sn(y) - a[1]) * u[1]; if (s < 50 || s > L - 50) return toast('角から少し離れた所を指定してください');
+      p.splice(b + 1, 0, [r1(a[0] + u[0] * s), r1(a[1] + u[1] * s)]); shp = null; return shaped(o, n0, '角を足しました。青い丸をドラッグすると、その部分だけ出したり、へこませたりできます');
+    }
+    let i = -1, bd = t; p.forEach((a, j) => { const d = Math.hypot(a[0] - x, a[1] - y); if (d < bd) { bd = d; i = j; } }); if (i < 0) return toast('部屋の角（白い四角）を指定してください');
+    if (m === 'rem') { if (n < 4) return toast('これ以上は角を減らせません'); p.splice(i, 1); shp = null; return shaped(o, n0, '角を減らしました'); }
+    const a = p[i], leg = b => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), l = Math.min(P.module, L / 2); return [(b[0] - a[0]) / L * l, (b[1] - a[1]) / L * l]; }, u = leg(p[(i + n - 1) % n]), v = leg(p[(i + 1) % n]);
+    p.splice(i, 1, [r1(a[0] + u[0]), r1(a[1] + u[1])], [r1(a[0] + u[0] + v[0]), r1(a[1] + u[1] + v[1])], [r1(a[0] + v[0]), r1(a[1] + v[1])]); shp = null; shaped(o, n0, 'L字に欠きました。青い丸をドラッグすると、大きさを変えられます');
+  }
+  // 建具・部品の種類を後から変える。位置・向き・手で決めた幅は、できるだけそのまま
+  function retype(v) {
+    const o = cur(); if (!o) return; pk = ''; if (o.type === v) return ui();
+    if (sel.t === 'item') { const d = LIST[v], z = (d.d - o.d) / 2, t = o.r * Math.PI / 180; o.x = r1(o.x - Math.sin(t) * z); o.y = r1(o.y + Math.cos(t) * z); Object.assign(o, { type: v, w: d.w, d: d.d, h: d.h }); delete o.z; if (!d.stair) { derive(); stick(o); } commit(); return toast(`「${d.n}」に変えました`); }
+    const a = C.OPENS[o.type], d = C.OPENS[v], q = seat(o.x, o.y, 300), same = a.g === d.g && a.sill === d.sill, own = o.type !== 'nuki' && o.w > d.w * .6 && o.w < d.w * 1.5;
+    if (v === 'nuki') { if (q) { const w = q.wall, c = (q.l + q.h) / 2; o.x = r1(w.x1 + w.dx * c); o.y = r1(w.y1 + w.dy * c); o.w = Math.round(q.h - q.l); } o.h = d.h; o.sill = d.sill; }
+    else { if (!own) o.w = d.w; if (!same || o.h === a.h || o.type === 'nuki') o.h = d.h; if (!same) o.sill = d.sill; if (q) { const w = q.wall, r = q.h - q.l - 150; if (r >= 250) { o.w = Math.round(Math.min(o.w, r)); const s = Math.max(q.l + 75 + o.w / 2, Math.min(q.h - 75 - o.w / 2, q.s)); o.x = r1(w.x1 + w.dx * s); o.y = r1(w.y1 + w.dy * s); } } }
+    o.type = v; delete o.color; delete o.n; if (!d.glass) delete o.inn; commit(); toast(`「${d.n}」に変えました`);
+  }
+  const itemThumb = (c, i) => { const d = LIST[i]; thumb(c, g => PL.item(g, { type: i, x: 0, y: 0, r: 0, w: d.w, d: d.d, h: d.h, f: 0 }, { stroke: '#333c44' }), Math.max(d.w, 300), Math.max(d.d, 300) * (i === 'zataku' ? 2.6 : 1)); };
+  function pickType(o) {
+    const L = sel.t === 'item' ? LIST : C.OPENS, g = {}; for (const i in L) if (sel.t !== 'item' || !L[i].stair === !L[o.type].stair) (g[L[i].g] = g[L[i].g] || []).push(i);
+    return `<button class="tp" data-a="pk" aria-expanded="${pk === o.id}"><canvas data-th="${o.type}"></canvas><span><b>${L[o.type].n}</b><small>${pk === o.id ? '一覧を閉じる' : '種類を変える'}</small></span></button>` + (pk === o.id ? Object.entries(g).map(([n, a]) => `<h4>${n}</h4><div class="pg">${a.map(i => `<button class="pi th ${i === o.type ? 'on' : ''}" data-a="ty" data-ty="${i}"><canvas data-th="${i}"></canvas>${L[i].n}</button>`).join('')}</div>`).join('') : '');
+  }
+  function shapeUi(o) {
+    return `<h4>部屋の形</h4><div class="row" style="margin-top:0">${[['cut', 'L字に欠く'], ['add', '角を足す'], ['rem', '角を減らす']].map(([a, t]) => `<button data-a="shp" data-m="${a}" class="${shp === a ? 'on' : ''}">${t}</button>`).join('')}<button data-a="redraw">描き直す</button></div><label class="f"><input type="checkbox" id="sq" ${square ? 'checked' : ''} style="flex:none"> 直角のまま動かす</label>` + (C.isRect(o.p) || o.p.length > 20 ? '' : `<p class="note">辺の長さ（図面の番号と同じ）</p><div class="el">${o.p.map((a, i) => { const b = o.p[(i + 1) % o.p.length]; return `<label><b>${i + 1}</b><input type="number" data-p="el${i}" value="${Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]))}" min="50" step="10"></label>`; }).join('')}</div>`);
+  }
+  // 描いた直後や、建具の道具のまま既にある建具を押したときに、直す欄へ移る
+  function editSel(s) { const q = s || sel; if (!q) return; setTool('select'); sel = q; shut = ''; ui(); openP(); draw(); }
+  const openAt = (x, y, touch) => D.opens.find(q => { if (!q.wall || q.o.type === 'nuki') return false; const w = q.wall, s = (x - w.x1) * w.dx + (y - w.y1) * w.dy, n = Math.abs((x - w.x1) * w.nx + (y - w.y1) * w.ny); return n < Math.max(w.T / 2 + 30, (touch ? 14 : 7) / cam.s) && s > q.s0 + 60 && s < q.s1 - 60; });
+  function fixb() { const e = $('#fixb'), o = cur(), on = !!(o && view === 'plan' && !talk && !poly.length && ['room', 'poly', 'open', 'item'].includes(tool) && ['room', 'open', 'item'].includes(sel.t)); e.hidden = !on; document.body.classList.toggle('fixon', on); if (on) e.innerHTML = `<span>「${esc(sel.t === 'room' ? o.name : sel.t === 'open' ? C.OPENS[o.type].n : LIST[o.type].n)}」</span><button>${sel.t === 'room' ? '種類や形を直す' : '種類や大きさを直す'}</button>`; }
+  $('#fixb').onclick = e => { if (e.target.tagName === 'BUTTON') editSel(); };
+
   // ---- マウス・指 ----
   const ptr = new Map(); let pinch = null, space = false;
   cv.addEventListener('pointerdown', e => {
@@ -232,14 +285,16 @@
     if (calib) { drag = { k: 'cal', x, y }; return; }
     if (talk && tool === 'select') { pan(); drag.aim = [x, y, touch]; return; } // 相談中は、さわった所を「ここ」として覚える
     if (tool === 'range') { const h = hit(x, y, touch), top = grp.some(g => g.t === 'room') && F().rooms.some(r => inG('room', r.id) && C.inside(r.p, x, y)), q = { x, y, h, sx: e.clientX, sy: e.clientY }; drag = !e.shiftKey && !e.ctrlKey && (top || h && inG(h.t, h.id)) ? { k: 'gmove', undo: 1, o0: JSON.parse(JSON.stringify(F())), ...q } : { k: 'mar', mar: [x, y, x, y], add: e.shiftKey || e.ctrlKey, ...q }; draw(); return; }
+    if (tool === 'open') { const q = openAt(x, y, touch); if (q) return editSel({ t: 'open', id: q.o.id }); }
     if (tool === 'room') drag = { k: 'room', p, rect: [p[0], p[1], 0, 0], sx: e.clientX, sy: e.clientY };
     else if (isTwo()) { const b = seat(x, y, touch ? 900 : 450); if (!b) { toast('壁の上をクリックしてください'); return; } const a = along(b, x, y); drag = { k: 'open', b, a, z: a, sx: e.clientX, sy: e.clientY }; draw(); }
     else if (tool === 'wall' || tool === 'dim') drag = { k: tool, line: [...p, ...p] };
     else if (tool === 'note') drag = noteM === 'pen' ? { k: 'pen', p: [[Math.round(x), Math.round(y)]] } : { k: 'note', x, y, sx: e.clientX, sy: e.clientY };
     else if (tool === 'poly' || tool === 'open' || tool === 'item' || tool === 'text' || tool === 'pickr') { move(e); drag = { k: 'tap', x: e.clientX, y: e.clientY }; }
     else {
+      if (shp) { drag = { k: 'shp', x: e.clientX, y: e.clientY, at: [x, y] }; return; }
       const o = cur(), t = (touch ? 20 : 10) / cam.s;
-      if (o && sel.t === 'room') { const h = handles(o).find(h => Math.hypot(h.x - x, h.y - y) < t); if (h) { drag = { k: 'hand', h, o0: JSON.parse(JSON.stringify(F())), undo: 1, rect0: C.isRect(o.p), p }; return; } }
+      if (o && sel.t === 'room') { const h = handles(o).find(h => Math.hypot(h.x - x, h.y - y) < t); if (h) { const n0 = lostN(), g = grab(o, h); drag = { k: 'hand', ...g, n0, o0: JSON.parse(JSON.stringify(F())), undo: 1, p }; return; } }
       if (o && sel.t === 'item') { const h = rotH(o); if (Math.hypot(h[0] - x, h[1] - y) < t * 1.2) { drag = { k: 'rot', undo: 1 }; return; } }
       if (o && (sel.t === 'wall' || sel.t === 'dim')) { const n = Math.hypot(o.x1 - x, o.y1 - y) < t ? 1 : Math.hypot(o.x2 - x, o.y2 - y) < t ? 2 : 0; if (n) { drag = { k: 'end', n, undo: 1 }; return; } }
       if (o && sel.t === 'note' && o.tx != null && Math.hypot(o.tx - x, o.ty - y) < t) { drag = { k: 'tip', undo: 1 }; return; }
@@ -297,18 +352,21 @@
   }
   // 部屋の角・辺を動かす。辺は、となりの部屋の同じ壁もいっしょに動く
   function doHandle(d, x, y, e) {
-    const f = F(), b = d.o0; f.rooms.forEach((r, i) => r.p = b.rooms[i].p.map(q => q.slice())); f.opens.forEach((o, i) => { o.x = b.opens[i].x; o.y = b.opens[i].y; });
-    const o = cur(), h = d.h, q = [sn(x), sn(y)], n = o.p.length;
+    const f = F(), b = d.o0; f.rooms.forEach((r, i) => r.p = b.rooms[i].p.map(q => q.slice())); f.opens.forEach((o, i) => { o.x = b.opens[i].x; o.y = b.opens[i].y; o.a = b.opens[i].a; });
+    const o = cur(), h = d.h, q = d.raw ? [r1(x), r1(y)] : [sn(x), sn(y)], n = o.p.length;
     const edge = (rm, i, ax, to) => { rm.p[i][ax] = to; rm.p[(i + 1) % rm.p.length][ax] = to; };
     const moveEdge = (i, to) => {
       const a = o.p[i].slice(), c = o.p[(i + 1) % n].slice(), ax = Math.abs(a[0] - c[0]) < .5 ? 0 : 1, ot = 1 - ax, from = a[ax]; let lo = Math.min(a[ot], c[ot]), hi = Math.max(a[ot], c[ot]);
-      if (linkWalls && !e.altKey) b.rooms.forEach((r, ri) => { if (r.id === o.id) return; r.p.forEach((u, j) => { const v = r.p[(j + 1) % r.p.length]; if (Math.abs(u[ax] - from) < 1 && Math.abs(v[ax] - from) < 1 && Math.min(hi, Math.max(u[ot], v[ot])) - Math.max(lo, Math.min(u[ot], v[ot])) > 1) edge(f.rooms[ri], j, ax, to); }); });
+      if (linkWalls && !d.solo && !e.altKey) b.rooms.forEach((r, ri) => { if (r.id === o.id) return; r.p.forEach((u, j) => { const v = r.p[(j + 1) % r.p.length]; if (Math.abs(u[ax] - from) < 1 && Math.abs(v[ax] - from) < 1 && Math.min(hi, Math.max(u[ot], v[ot])) - Math.max(lo, Math.min(u[ot], v[ot])) > 1) edge(f.rooms[ri], j, ax, to); }); });
       b.opens.forEach((p, oi) => { const s = ax ? [[lo, from], [hi, from]] : [[from, lo], [from, hi]]; if (onSeg(p, s[0], s[1]) && (ax ? Math.abs(Math.sin(p.a)) < .1 : Math.abs(Math.cos(p.a)) < .1)) f.opens[oi][ax ? 'y' : 'x'] += to - from; });
       edge(o, i, ax, to);
     };
     if (h.e != null) { const a = o.p[h.e], c = o.p[(h.e + 1) % n]; moveEdge(h.e, Math.abs(a[0] - c[0]) < .5 ? q[0] : q[1]); }
-    else if (d.rect0) { const i = h.i, pv = (i + n - 1) % n, v = Math.abs(o.p[i][0] - o.p[pv][0]) < .5; moveEdge(pv, v ? q[0] : q[1]); moveEdge(i, v ? q[1] : q[0]); }
-    else o.p[h.i] = q;
+    else if (d.sq) { const i = h.i, pv = (i + n - 1) % n, v = Math.abs(o.p[i][0] - o.p[pv][0]) < .5; moveEdge(pv, v ? q[0] : q[1]); moveEdge(i, v ? q[1] : q[0]); }
+    else { // 斜めにも動かす。その辺に付いた建具も、同じ割合の位置でついていく
+      const i = h.i, p0 = o.p.map(a => a.slice()), done = new Set(); o.p[i] = q;
+      for (const [u, v] of [[(i + n - 1) % n, i], [i, (i + 1) % n]]) { const A = p0[u], B = p0[v], A2 = o.p[u], B2 = o.p[v], L = (B[0] - A[0]) ** 2 + (B[1] - A[1]) ** 2; if (L < 1) continue; const da = Math.atan2(B2[1] - A2[1], B2[0] - A2[0]) - Math.atan2(B[1] - A[1], B[0] - A[0]); b.opens.forEach((w, oi) => { if (done.has(oi) || !onSeg(w, A, B) || Math.abs(Math.sin(w.a - Math.atan2(B[1] - A[1], B[0] - A[0]))) > .1) return; done.add(oi); const t = ((w.x - A[0]) * (B[0] - A[0]) + (w.y - A[1]) * (B[1] - A[1])) / L, z = f.opens[oi]; z.x = r1(A2[0] + (B2[0] - A2[0]) * t); z.y = r1(A2[1] + (B2[1] - A2[1]) * t); z.a = w.a + da; }); }
+    }
   }
   const up = e => {
     ptr.delete(e.pointerId); if (pinch) { if (!ptr.size) pinch = null; return; } const d = drag; drag = null; if (!d) return;
@@ -323,8 +381,10 @@
     if (d.k === 'pen') { if (d.p.length < 2) return draw(); F().pens.push({ id: C.uid(), p: d.p, c: penC, lw: penW }); return commit(); }
     if (d.k === 'note') { const t = [Math.round(d.x), Math.round(d.y)], u = 1 / cam.s, r = cv.getBoundingClientRect(), up2 = d.sy - r.top > 130, right = d.sx - r.left < r.width * .6, q = d.to || [d.x + (right ? 95 : -95) * u, d.y + (up2 ? -60 : 60) * u]; noteDlg({ s: '', kind: noteK }, n => { const o = { id: C.uid(), s: n.s, kind: n.kind, x: Math.round(q[0]), y: Math.round(q[1]), tx: t[0], ty: t[1], size: 200 }; F().notes.push(o); noteK = n.kind; commit(); palette(); }); return draw(); }
     if (d.k === 'tap') return tap(e);
-    if (d.k === 'move' && !d.go) { if (e.pointerType === 'touch') openP(); draw(); return; }
-    if (d.k === 'hand' || d.k === 'move') F().rooms = F().rooms.filter(r => C.area(r.p) > 1e4);
+    if (d.k === 'shp') { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) shapeAt(...d.at); return draw(); }
+    if (d.k === 'move' && !d.go) { if (shut) { shut = ''; ui(); } if (e.pointerType === 'touch') openP(); draw(); return; }
+    if (d.k === 'hand') return shaped(cur(), d.n0);
+    if (d.k === 'move') F().rooms = F().rooms.filter(r => C.area(r.p) > 1e4);
     commit();
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -355,7 +415,8 @@
   }
   function closePoly() {
     const p = closed(); if (p.length > 2 && crossed(p)) return toast('線が交わっています。「1点戻す」で直してください');
-    if (p.length < 3 || C.area(p) < 5e4) return toast('部屋の形になっていません。角を3つ以上、広がるように指定してください'); poly = []; hover = null; addRoom(pick.poly, p); toast(`「${C.ROOMS[pick.poly].n}」を描きました`);
+    if (p.length < 3 || C.area(p) < 5e4) return toast('部屋の形になっていません。角を3つ以上、広がるように指定してください'); const re = reId && F().rooms.find(r => r.id === reId); poly = []; hover = null; if (re) { const n0 = lostN(), id = re.id; re.p = p; setTool('select'); sel = { t: 'room', id }; return shaped(re, n0, `「${re.name}」の形を直しました`); }
+    reId = null; addRoom(pick.poly, p); toast(`「${C.ROOMS[pick.poly].n}」を描きました`);
   }
   function polyAdd(x, y) {
     const l = poly[poly.length - 1], f = poly[0]; if (poly.length > 2 && Math.hypot(x - f[0], y - f[1]) < 1) return closePoly(); if (!l || l[0] !== x || l[1] !== y) poly.push([x, y]);
@@ -364,7 +425,7 @@
   function pbar() {
     const e = $('#pbar'), on = view === 'plan' && tool === 'poly'; if (e.hidden === on) e.hidden = !on; $('#undo').disabled = !undo.length && !(on && poly.length); document.body.classList.toggle('poly', on); if (!on) return;
     if (!e.firstChild) e.innerHTML = '<div class="pm"></div><div class="pr"><button data-q="back">1点戻す</button><button data-q="clear">描き直す</button><button data-q="end" class="pri">ここで完成</button><label><input type="checkbox" id="orth"> 直角にそろえる</label></div><div class="pr pn"><span>次の角まで</span><input type="number" id="plen" value="1820" min="10" max="30000" step="10" inputmode="decimal" aria-label="次の角までの長さ（mm）"><span>mm</span><button data-d="-1,0" aria-label="左へ">←</button><button data-d="0,-1" aria-label="上へ">↑</button><button data-d="0,1" aria-label="下へ">↓</button><button data-d="1,0" aria-label="右へ">→</button></div>';
-    const n = poly.length, c = n > 2 ? closed() : [], ok = c.length > 2 && !crossed(c) && C.area(c) >= 5e4, nm = C.ROOMS[pick.poly].n; e.querySelector('.pm').innerHTML = !n ? `<b>「${nm}」を一点ずつ描く</b>　最初の角を指定してください` : `<b>「${nm}」 ${n}点</b>　${n < 3 ? '次の角を指定してください' : ok ? `いま完成すると ${(C.area(c) / (P.module * P.module * 2)).toFixed(1)}帖` : c.length > 2 && crossed(c) ? '線が交わっています' : '角がまっすぐ並んでいます'}`;
+    const n = poly.length, c = n > 2 ? closed() : [], ok = c.length > 2 && !crossed(c) && C.area(c) >= 5e4, re = reId && F().rooms.find(r => r.id === reId), nm = re ? esc(re.name) : C.ROOMS[pick.poly].n; e.querySelector('.pm').innerHTML = !n ? `<b>「${nm}」を${re ? '描き直す' : '一点ずつ描く'}</b>　最初の角を指定してください` : `<b>「${nm}」 ${n}点</b>　${n < 3 ? '次の角を指定してください' : ok ? `いま完成すると ${(C.area(c) / (P.module * P.module * 2)).toFixed(1)}帖` : c.length > 2 && crossed(c) ? '線が交わっています' : '角がまっすぐ並んでいます'}`;
     e.querySelectorAll('[data-q=back],[data-q=clear],[data-d]').forEach(b => b.disabled = !n); e.querySelector('[data-q=end]').disabled = !ok; $('#orth').checked = orth;
   }
   $('#pbar').onclick = e => {
@@ -373,7 +434,7 @@
   };
   $('#pbar').onchange = e => { if (e.target.id === 'orth') { orth = e.target.checked; hover = null; draw(); hintUi(); } };
   function addRoom(type, p) { const r = { id: C.uid(), type, name: C.ROOMS[type].n, p }; F().rooms.push(r); sel = { t: 'room', id: r.id }; commit(); }
-  function cancel() { if (drag && drag.wait) return settle(); if (grp.length) { if (drag && drag.undo) { P = JSON.parse(snap0); derive(); } drag = null; return setG([]); } if (drag && drag.undo) { P = JSON.parse(snap0); derive(); } drag = null; if (poly.length) poly.pop(); else if (calib) calib = null; else if (umove) umove = false; else if (tool !== 'select') setTool('select'); else { sel = null; ui(); } draw(); hintUi(); }
+  function cancel() { if (drag && drag.wait) return settle(); if (grp.length) { if (drag && drag.undo) { P = JSON.parse(snap0); derive(); } drag = null; return setG([]); } if (drag && drag.undo) { P = JSON.parse(snap0); derive(); } drag = null; if (poly.length) poly.pop(); else if (shp) { shp = null; ui(); } else if (calib) calib = null; else if (umove) umove = false; else if (tool !== 'select') setTool('select'); else { sel = null; ui(); } draw(); hintUi(); }
 
   // ---- 編集の操作 ----
   // AIで描き直した図面は、部屋を全部消したら元の写真も一緒に消す
@@ -448,7 +509,7 @@ $('#edit').innerHTML = ib('id="undo"', 'undo', '戻す', '元に戻す（Ctrl+Z�
   const TOOLS = [['select', '選択', 'V'], ['range', '範囲選択', 'S'], ['room', '部屋', 'H'], ['open', '建具', 'T'], ['wall', '壁', 'W'], ['item', '部品', 'I'], ['roof', '屋根', 'Y'], ['dim', '寸法', 'M'], ['text', '文字', 'L'], ['note', '工事メモ', 'N']];
   $('#tools').innerHTML = TOOLS.map(t => `<button data-t="${t[0]}" title="${t[1]}（${t[2]}キー）"><svg viewBox="0 0 24 24">${IC[t[0]]}</svg>${t[1]}</button>`).join('');
   $('#tools').onclick = e => { const b = e.target.closest('button'); if (b) setTool(b.dataset.t); };
-  function setTool(t) { settle(); grp = []; if (view !== 'plan') setView('plan'); tool = t; poly = []; hover = null; ghostRot = null; ghostFlip = 0; calib = null; umove = false; if (t !== 'select') sel = null; cv.style.cursor = t === 'select' ? 'default' : 'crosshair'; ui(); palette(); draw(); }
+  function setTool(t) { settle(); grp = []; if (view !== 'plan') setView('plan'); tool = t; poly = []; shp = null; reId = null; hover = null; ghostRot = null; ghostFlip = 0; calib = null; umove = false; if (t !== 'select') sel = null; cv.style.cursor = t === 'select' ? 'default' : 'crosshair'; ui(); palette(); draw(); }
   function thumb(c, fn, w, h, cw = 84, ch = 54) { const q = 2; c.width = cw * q; c.height = ch * q; const s = Math.min((cw - 10) / w, (ch - 8) / h); fn(PL.canvas(c.getContext('2d'), s * q, cw / 2 * q, ch / 2 * q, 1.5, 0)); }
   function openThumb(c, i, n, cw, ch) { const d = C.OPENS[i], sw = /swing|oyako|double/.test(d.sym), dw = d.w, up = sw ? Math.min(dw, 950) / 2 : 0, e = dw / 2 + 250, ww = { x1: -e, y1: up, dx: 1, dy: 0, nx: 0, ny: -1, len: e * 2, T: 120 }, q = { o: { type: i, fu: 0, fv: 0, n }, wall: ww, s0: 250, s1: 250 + dw }; thumb(c, g => { [[0, 250], [250 + dw, e * 2]].forEach(s => g.poly(PL.wallQuad(ww, s[0], s[1]), { fill: '#4a5058', stroke: null })); if (i === 'nuki') g.line(-dw / 2, up, dw / 2, up, { dash: [3, 3], w: .8 }); PL.open(g, q, '#22262b'); }, e * 2, sw ? dw * 1.15 : 600, cw, ch); }
   const seg = (at, v, o) => `<div class="seg">${Object.entries(o).map(([a, t]) => `<button data-${at}="${a}" class="${String(a) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
@@ -469,7 +530,7 @@ $('#edit').innerHTML = ib('id="undo"', 'undo', '戻す', '元に戻す（Ctrl+Z�
     else if (tool === 'range') {
       const n = {}; grp.forEach(g => n[g.t] = (n[g.t] || 0) + 1); const ks = Object.keys(n), J = { room: '部屋', open: '建具', item: '部品', wall: '壁', text: '文字', dim: '寸法', note: 'メモ', pen: '手書き' };
       el.innerHTML = grp.length ? `<div class="cfg"><p class="gn"><b>${grp.length}個</b>を選択中<br>${ks.map(t => J[t] + n[t]).join('・')}</p><div class="row"><button data-g="dup">複製</button><button data-g="copy">コピー</button><button data-g="none">選択をやめる</button><button class="del" data-g="del">削除</button></div>${ks.length > 1 ? `<div class="row">${ks.map(t => `<button data-g="only" data-k="${t}">${J[t]}だけ</button>`).join('')}</div>` : ''}</div><p>選んだものの上をドラッグすると、まとめて動きます。</p>` : `<div class="cfg"><div class="row"><button data-g="all">この階をすべて選ぶ</button>${clip && clip.grp ? '<button data-g="paste">貼り付け</button>' : ''}</div></div><p>ドラッグで四角く囲むと、中のものをまとめて選びます。</p><p>部屋は全体を囲むと選ばれます。クリックで1つずつ足したり外したりもできます。</p>`;
-    } else el.innerHTML = { select: '<p>① <b>部屋</b>：種類を選び、図面の角を2か所クリック（ドラッグでも可）。壁と寸法は自動です。</p><p>② <b>建具</b>：壁の上を2か所クリックすると、その幅で付きます。</p><p>③ <b>部品</b>：家具・設備・階段を置く。</p><p>④ <b>屋根</b>：辺をクリックして寄棟・切妻を切り替え。</p><p>⑤ <b>パース</b>：小窓で立体を見ながら描けます。</p><p>図面の移動：何もない所をドラッグ（右ドラッグはいつでも）<br>拡大縮小：ホイール／2本指</p>', wall: '<p>ドラッグで間仕切りや腰壁を足します。高さは、描いた後に右の欄で変えられます。</p><p>部屋の境の壁をなくすときは「建具」→「壁なし」です。</p>', dim: '<p>測りたい所をドラッグすると寸法線が入ります。部屋の寸法は自動で出ます。</p>', text: '<p>文字を入れたい所をクリックします。</p>' }[tool];
+    } else el.innerHTML = { select: '<p>① <b>部屋</b>：種類を選び、図面の角を2か所クリック（ドラッグでも可）。壁と寸法は自動です。</p><p>② <b>建具</b>：壁の上を2か所クリックすると、その幅で付きます。</p><p>③ <b>部品</b>：家具・設備・階段を置く。</p><p>④ <b>屋根</b>：辺をクリックして寄棟・切妻を切り替え。</p><p>⑤ <b>パース</b>：小窓で立体を見ながら描けます。</p><p><b>直すとき</b>：「選択」で建具・部屋・部品を押すと、右の欄で種類や形を変えられます。</p><p>図面の移動：何もない所をドラッグ（右ドラッグはいつでも）<br>拡大縮小：ホイール／2本指</p>', wall: '<p>ドラッグで間仕切りや腰壁を足します。高さは、描いた後に右の欄で変えられます。</p><p>部屋の境の壁をなくすときは「建具」→「壁なし」です。</p>', dim: '<p>測りたい所をドラッグすると寸法線が入ります。部屋の寸法は自動で出ます。</p>', text: '<p>文字を入れたい所をクリックします。</p>' }[tool];
     el.scrollTop = top;
   }
   // いま付けた建具には、左の欄の変更をそのまま反映する
@@ -501,8 +562,8 @@ $('#edit').innerHTML = ib('id="undo"', 'undo', '戻す', '元に戻す（Ctrl+Z�
   wide(wasUi('madori-wide')); foldLeft(wasUi('madori-fold'));
   const fine = matchMedia('(pointer:fine)').matches;
   function hintUi() {
-    ubar(); pbar();
-    let s = ''; if (view === 'plan') s = umove ? '下図をドラッグして動かす（Escか右クリックで終わる）' : calib ? '下図の上で、長さの分かる2点をクリック（' + calib.pts.length + '/2）' : tool === 'select' ? (sel ? '' : F().rooms.length ? '' : '「部屋」を選んで、図面の上をドラッグしてください') : { range: grp.length ? '選んだものの上をドラッグして移動' : 'ドラッグで囲んで、まとめて選ぶ', room: drag && drag.wait ? '反対の角をクリック（右クリックでやめる）' : '「' + C.ROOMS[pick.room].n + '」の角をクリックし、反対の角をもう一度クリック（ドラッグでも可）', roof: P.floors.some(f => f.rooms.length) ? (['kata', 'riku'].includes(P.roof.type) ? '左の欄で屋根の形を選べます' : '辺をクリックすると、軒とけらば（妻側）が入れ替わります') : '先に部屋を描いてください', poly: poly.length ? '次の角をクリック。最初の赤い点に戻ると完成（右クリックで1点戻る）' : '角を順にクリックして「' + C.ROOMS[pick.poly].n + '」を描く', open: isTwo() ? (drag && drag.k === 'dir' ? '開く向きにマウスを動かして、クリックで決定' : drag && drag.wait ? '終わりの位置をクリック（同じ所なら標準の幅）' : '「' + C.OPENS[pick.open].n + '」の始まりを、壁の上でクリック') : '壁をクリックして「' + C.OPENS[pick.open].n + '」を付ける' + (fine ? '（F：左右反転）' : ''), item: 'クリックで「' + LIST[pick.item].n + '」を置く' + (fine ? '（R：回転、F：反転）' : ''), wall: 'ドラッグで壁を引く' + (fine ? '（Alt：斜めも可）' : ''), dim: 'ドラッグで寸法を測る', text: '文字を入れる所をクリック', note: noteM === 'pen' ? 'なぞって書く' : '工事する所をクリックして、内容を書く', pickr: '下図の部屋の中をクリック' }[tool];
+    ubar(); pbar(); fixb(); if (shp && (!sel || sel.t !== 'room')) shp = null;
+    let s = ''; if (view === 'plan') s = shp ? { add: '角を足したい所を、部屋の線の上で指定', rem: 'なくしたい角を指定', cut: 'L字に欠きたい角を指定' }[shp] + (fine ? '（Escでやめる）' : '') : umove ? '下図をドラッグして動かす（Escか右クリックで終わる）' : calib ? '下図の上で、長さの分かる2点をクリック（' + calib.pts.length + '/2）' : tool === 'select' ? (sel ? '' : F().rooms.length ? '' : '「部屋」を選んで、図面の上をドラッグしてください') : { range: grp.length ? '選んだものの上をドラッグして移動' : 'ドラッグで囲んで、まとめて選ぶ', room: drag && drag.wait ? '反対の角をクリック（右クリックでやめる）' : '「' + C.ROOMS[pick.room].n + '」の角をクリックし、反対の角をもう一度クリック（ドラッグでも可）', roof: P.floors.some(f => f.rooms.length) ? (['kata', 'riku'].includes(P.roof.type) ? '左の欄で屋根の形を選べます' : '辺をクリックすると、軒とけらば（妻側）が入れ替わります') : '先に部屋を描いてください', poly: poly.length ? '次の角をクリック。最初の赤い点に戻ると完成（右クリックで1点戻る）' : '角を順にクリックして「' + C.ROOMS[pick.poly].n + '」を描く', open: isTwo() ? (drag && drag.k === 'dir' ? '開く向きにマウスを動かして、クリックで決定' : drag && drag.wait ? '終わりの位置をクリック（同じ所なら標準の幅）' : '「' + C.OPENS[pick.open].n + '」の始まりを、壁の上でクリック') : '壁をクリックして「' + C.OPENS[pick.open].n + '」を付ける' + (fine ? '（F：左右反転）' : ''), item: 'クリックで「' + LIST[pick.item].n + '」を置く' + (fine ? '（R：回転、F：反転）' : ''), wall: 'ドラッグで壁を引く' + (fine ? '（Alt：斜めも可）' : ''), dim: 'ドラッグで寸法を測る', text: '文字を入れる所をクリック', note: noteM === 'pen' ? 'なぞって書く' : '工事する所をクリックして、内容を書く', pickr: '下図の部屋の中をクリック' }[tool];
     if (view === '3d' && !GL) s = 'この端末・ブラウザは立体表示（WebGL2）に対応していません'; $('#hint').textContent = s;
   }
 
@@ -512,7 +573,10 @@ $('#edit').innerHTML = ib('id="undo"', 'undo', '戻す', '元に戻す（Ctrl+Z�
   const seld = (l, key, v, o) => `<label class="f"><span>${l}</span><select data-p="${key}">${Object.entries(o).map(([a, b]) => `<option value="${a}" ${String(a) === String(v) ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>`;
   const colr = (l, key, v) => `<label class="f"><span>${l}</span><input type="color" data-p="${key}" value="${v}"></label>`;
   const names = L => Object.fromEntries(Object.entries(L).map(([a, b]) => [a, b.n]));
-  const openP = () => $('#props').classList.add('open');
+  const openP = () => { // スマホでは、選んだものが欄に隠れないように図面をずらす
+    const e = $('#props'), o = cur(); e.classList.add('open'); if (!o || !small.matches || view !== 'plan') return; const b = o.p ? C.bbox(o.p) : null, x = b ? (b[0] + b[2]) / 2 : o.x != null ? o.x : (o.x1 + o.x2) / 2, y = b ? (b[1] + b[3]) / 2 : o.y != null ? o.y : (o.y1 + o.y2) / 2, r = cv.getBoundingClientRect(), h = e.getBoundingClientRect().top - r.top, u = cam.x + x * cam.s, v = cam.y + y * cam.s;
+    if (v > h - 50 || v < 60) cam.y += Math.max(90, h * .62) - v; if (u < 40 || u > r.width - 40) cam.x += r.width / 2 - u; draw();
+  };
   function ui() {
     $('#title').textContent = P.name; document.title = P.name + ' - マドリックス'; $('#undo').disabled = !undo.length; $('#redo').disabled = !redo.length;
     document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === view)); document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', view === 'plan' && b.dataset.t === (tool === 'poly' ? 'room' : tool))); $('#bp').classList.toggle('on', pers);
@@ -522,13 +586,13 @@ $('#edit').innerHTML = ib('id="undo"', 'undo', '戻す', '元に戻す（Ctrl+Z�
     if (o && sel.t === 'room') {
       const inf = D.info.get(o.id), rc = C.isRect(o.p), b = C.bbox(o.p), M2 = P.module * P.module * 2;
       h += `<h3>部屋</h3>${seld('種類', 'type', o.type, names(C.ROOMS))}<label class="f"><span>名前</span><input type="text" data-p="name" value="${esc(o.name)}"></label><div class="stat"><span>広さ</span><b class="big">${(inf.area / M2).toFixed(1)}<small>帖</small></b></div><div class="stat"><span>面積</span>${(inf.area / 1e6).toFixed(2)} ㎡</div>` + (C.isOut(o) ? '' : (q => `<div class="stat"><span>床／天井</span>${q.area.toFixed(2)}／${q.kind === 'in' ? q.area.toFixed(2) : '−'} ㎡</div><div class="stat"><span>壁（窓・戸を除く）</span>${q.wall.toFixed(2)} ㎡</div>`)(C.summary(P).floors[k].rooms.find(q => q.r === o)) + num('天井の高さ', 'ch', o.ch || P.ceil, 'mm', 10, 1000));
-      if (rc) h += num('よこ', 'rw', b[2] - b[0]) + num('たて', 'rh', b[3] - b[1]);
+      if (rc) h += num('よこ', 'rw', b[2] - b[0]) + num('たて', 'rh', b[3] - b[1]); h += shapeUi(o);
       h += seld('床', 'floor', o.floor || (C.ROOMS[o.type] || {}).floor, C.FLOORS) + (C.isOut(o) ? '' : colr('壁の色', 'wall', o.wall || P.look.wall) + seld('1面だけ変える', 'aws', o.aw ? o.aw.s : '', { '': 'しない', n: '図面の上の壁', s: '図面の下の壁', w: '図面の左の壁', e: '図面の右の壁' }) + (o.aw ? colr('その壁の色', 'awc', o.aw.c) + seld('その仕上げ', 'awm', o.aw.m, STYLE.MATS) : '')) + `<label class="f"><input type="checkbox" id="lk" ${linkWalls ? 'checked' : ''} style="flex:none"> となりの部屋の壁も一緒に動かす</label>${C.isOut(o) ? '' : '<div class="row"><button data-a="sty">この部屋のデザイン提案</button></div>'}<div class="row"><button data-a="front">上に重ねる</button><button data-a="back">下に重ねる</button></div><div class="row"><button data-a="rot">90°回転</button><button data-a="dup">複製</button></div>`;
     } else if (o && sel.t === 'open') {
-      const d = C.OPENS[o.type], q = D.opens.find(q => q.o === o); h += `<h3>建具</h3>${q && q.wall ? '' : '<div class="warn">壁からはずれています。壁の上へ動かすか、削除してください。</div>'}${seld('種類', 'type', o.type, names(C.OPENS))}${num('幅', 'w', o.w)}${VAR(o.type) ? seld('枚数', 'n', o.n || (d.sym === 'fold' ? (o.w > 1100 ? 2 : 1) : d.panes), VAR(o.type)) : ''}`;
+      const d = C.OPENS[o.type], q = D.opens.find(q => q.o === o); h += `<h3>建具</h3>${q && q.wall ? '' : '<div class="warn">壁からはずれています。壁の上へ動かすか、削除してください。</div>'}${pickType(o)}${num('幅', 'w', o.w)}${VAR(o.type) ? seld('枚数', 'n', o.n || (d.sym === 'fold' ? (o.w > 1100 ? 2 : 1) : d.panes), VAR(o.type)) : ''}`;
       if (o.type !== 'nuki') h += num('高さ', 'h', o.h) + num('床から', 'sill', o.sill, 'mm', 10, -500) + (d.glass ? seld('内窓', 'inn', o.inn ? 1 : 0, { 0: 'なし', 1: '付ける' }) : '') + (d.glass ? '' : colr('色', 'color', o.color || (d.ent ? P.look.door : P.look.inDoor))) + '<div class="row"><button data-a="fu">左右反転</button><button data-a="fv">内外反転</button></div><div class="row"><button data-a="dup">複製</button></div>';
     } else if (o && sel.t === 'item') {
-      const d = LIST[o.type]; h += `<h3>${d.n}</h3>${num('幅', 'w', o.w)}${num('奥行', 'd', o.d)}${d.stair ? '' : num('高さ', 'h', o.h)}${d.stair ? '' : num('床から', 'z', o.z != null ? o.z : d.z || 0)}${num('向き', 'r', o.r, '度', 15)}<div class="row"><button data-a="rot">90°回転</button><button data-a="flip">反転</button><button data-a="dup">複製</button></div>${d.stair ? '<p class="note">上の階の同じ場所に「階段」の部屋を置くと、床が抜けます。</p>' : ''}`;
+      const d = LIST[o.type]; h += `<h3>部品</h3>${pickType(o)}${num('幅', 'w', o.w)}${num('奥行', 'd', o.d)}${d.stair ? '' : num('高さ', 'h', o.h)}${d.stair ? '' : num('床から', 'z', o.z != null ? o.z : d.z || 0)}${num('向き', 'r', o.r, '度', 15)}<div class="row"><button data-a="rot">90°回転</button><button data-a="flip">反転</button><button data-a="dup">複製</button></div>${d.stair ? '<p class="note">上の階の同じ場所に「階段」の部屋を置くと、床が抜けます。</p>' : ''}`;
     } else if (o && sel.t === 'wall') h += `<h3>追加した壁</h3>${seld('高さ', 'h', o.h, { 0: '天井まで', 900: '腰壁 900', 1100: '腰壁 1100', 1500: '1500', 1800: '1800' })}${num('厚み', 't', o.t || C.T_INT)}<div class="stat"><span>長さ</span>${Math.round(Math.hypot(o.x2 - o.x1, o.y2 - o.y1)).toLocaleString()} mm</div>`;
     else if (o && sel.t === 'text') h += `<h3>文字</h3><label class="f"><span>内容</span><input type="text" data-p="s" value="${esc(o.s)}"></label>${num('大きさ', 'size', o.size || 220)}${colr('色', 'c', o.c || '#22262b')}`;
     else if (o && sel.t === 'note') h += `<h3>工事メモ</h3>${seld('種類', 'kind', o.kind, names(C.NOTES))}<textarea data-p="s">${esc(o.s)}</textarea>${num('文字', 'size', o.size || 200)}<div class="row"><button data-a="nedit">書き直す</button><button data-a="ntip">${o.tx == null ? '引き出し線を付ける' : '引き出し線をなくす'}</button><button data-a="dup">複製</button></div>`;
@@ -543,22 +607,23 @@ $('#edit').innerHTML = ib('id="undo"', 'undo', '戻す', '元に戻す（Ctrl+Z�
 <h4>外まわりの配色（まとめて変える）</h4><div class="sch">${SCHEMES.map((c, i) => `<button data-a="sch" data-i="${i}" class="${c[1] === R.color && c[2] === L.ext && c[3] === L.door ? 'on' : ''}"><svg viewBox="0 0 40 28"><path d="M6 12h28v15H6z" fill="${c[2]}"/><path d="M1 13L20 1l19 12z" fill="${c[1]}"/><path d="M17 17h7v10h-7z" fill="${c[3]}"/></svg>${c[0]}</button>`).join('')}</div>
 <h4>外まわり・内装の色</h4>${seld('外壁', '#look.extMat', L.extMat, { siding: 'サイディング', plain: '塗り壁', boards: '板張り', tile: 'タイル', brick: 'レンガ' })}${colr('外壁の色', '#look.ext', L.ext)}${colr('サッシ', '#look.sash', L.sash)}${colr('玄関ドア', '#look.door', L.door)}${colr('室内ドア', '#look.inDoor', L.inDoor)}${colr('室内の壁', '#look.wall', L.wall)}<div class="row"><button data-a="conf">寸法・方位の設定</button></div>`;
     }
-    el.innerHTML = h; hintUi(); if (view === 'table') table(); if (view === 'cmp') cmpUi(); document.body.className = view === '3d' ? 'v3' : view === 'table' ? 'vt' : view === 'cmp' ? 'vc' : ''; if (on) document.body.classList.add('side'); if (tool === 'select') document.body.classList.add('ts'); if (view === 'plan' && (P.reno || U())) document.body.classList.add('hasf'); if (talk) document.body.classList.add('talk'); ubar(); pbar();
+    el.innerHTML = h; el.querySelectorAll('[data-th]').forEach(c => sel.t === 'item' ? itemThumb(c, c.dataset.th) : openThumb(c, c.dataset.th)); hintUi(); if (view === 'table') table(); if (view === 'cmp') cmpUi(); document.body.className = view === '3d' ? 'v3' : view === 'table' ? 'vt' : view === 'cmp' ? 'vc' : ''; if (on) document.body.classList.add('side'); if (tool === 'select') document.body.classList.add('ts'); if (view === 'plan' && (P.reno || U())) document.body.classList.add('hasf'); if (talk) document.body.classList.add('talk'); ubar(); pbar();
   }
   $('#props').addEventListener('change', e => {
-    if (e.target.id === 'lk') { linkWalls = e.target.checked; return; } const key = e.target.dataset.p; if (!key) return; let v = e.target.value; if (e.target.type === 'number') { v = parseFloat(v); if (!isFinite(v)) return ui(); v = Math.max(parseFloat(e.target.min) || (e.target.min === '0' ? 0 : -1e5), Math.min(30000, v)); }
+    if (e.target.id === 'lk') { linkWalls = e.target.checked; return; } if (e.target.id === 'sq') { square = e.target.checked; return; } const key = e.target.dataset.p; if (!key) return; let v = e.target.value; if (e.target.type === 'number') { v = parseFloat(v); if (!isFinite(v)) return ui(); v = Math.max(parseFloat(e.target.min) || (e.target.min === '0' ? 0 : -1e5), Math.min(30000, v)); }
     if (key[0] === '#') { const [a, b] = key.slice(1).split('.'); P[a][b] = b === 'pitch' ? Math.max(.5, Math.min(15, v)) : v; commit(); if (tool === 'roof') palette(); return; }
     const o = cur(); if (!o) return;
     if (['w', 'd'].includes(key) && sel.t !== 'room') v = Math.max(50, v); if (key === 'h' && sel.t !== 'wall') v = Math.max(5, v);
     if (sel.t === 'room' && key === 'type') { if (o.name === (C.ROOMS[o.type] || {}).n || !o.name) o.name = C.ROOMS[v].n; o.type = v; delete o.floor; }
-    else if (sel.t === 'open' && key === 'type') { const d = C.OPENS[v]; o.type = v; o.w = v === 'nuki' ? o.w : d.w; o.h = d.h; o.sill = d.sill; delete o.color; delete o.n; } else if (key === 'n' || key === 'inn') o[key] = +v;
+    else if (/^el\d/.test(key)) return edgeLen(o, +key.slice(2), v); else if (key === 'n' || key === 'inn') o[key] = +v;
     else if (key === 'aws') { if (v) o.aw = { s: v, c: o.aw ? o.aw.c : '#7f9fb0', m: o.aw ? o.aw.m : 'plain' }; else delete o.aw; } else if (key === 'awc') o.aw.c = v; else if (key === 'awm') o.aw.m = v;
     else if (key === 'ch') { if (v === P.ceil) delete o.ch; else o.ch = Math.min(6000, v); }
-    else if (key === 'rw' || key === 'rh') { const b = C.bbox(o.p); v = Math.max(300, v); o.p = C.rect(b[0], b[1], key === 'rw' ? v : b[2] - b[0], key === 'rh' ? v : b[3] - b[1]); }
+    else if (key === 'rw' || key === 'rh') { const b = C.bbox(o.p); v = Math.max(300, v); const ax = key === 'rw' ? 0 : 1, i = o.p.findIndex((a, i) => { const c = o.p[(i + 1) % 4]; return Math.abs(a[1 - ax] - c[1 - ax]) < .5 && c[ax] > a[ax]; }); return edgeLen(o, i, v); }
     else if (sel.t === 'wall' || key === 'lw') o[key] = +v; else o[key] = v; commit();
   });
   $('#props').onclick = e => {
     const b = e.target.closest('[data-a]'); if (!b) return; const o = cur(), a = b.dataset.a; if (a === 'close') { if (sel) shut = sel.id; else side = false; $('#props').classList.remove('open'); return ui(); } if (a === 'conf') return confDlg(); if (a === 'sty') return design(sel && sel.t === 'room' ? sel.id : null); if (a === 'sch') { const c = SCHEMES[b.dataset.i]; P.roof.color = c[1]; P.look.ext = c[2]; P.look.door = c[3]; return commit(); } if (!o) return;
+    if (a === 'pk') { pk = pk === o.id ? '' : o.id; return ui(); } if (a === 'ty') return retype(b.dataset.ty); if (a === 'shp') { shp = shp === b.dataset.m ? null : b.dataset.m; if (shp) $('#props').classList.remove('open'); ui(); return draw(); } if (a === 'redraw') { const id = o.id, t = o.type; setTool('poly'); reId = id; pick.poly = pick.room = t; $('#props').classList.remove('open'); palette(); hintUi(); return draw(); }
     if (a === 'nedit') return editNote(); if (a === 'ntip') { if (o.tx == null) { o.tx = o.x; o.ty = o.y + 700; } else { delete o.tx; delete o.ty; } return commit(); }
     if (a === 'del') del(); if (a === 'dup') paste({ t: sel.t, o }); if (a === 'rot') rotate(90); if (a === 'flip') { o.f = o.f ? 0 : 1; commit(); } if (a === 'fu' || a === 'fv') { o[a] = o[a] ? 0 : 1; commit(); }
     if (a === 'front' || a === 'back') { const r = F().rooms; r.splice(r.indexOf(o), 1); a === 'front' ? r.push(o) : r.unshift(o); commit(); }
