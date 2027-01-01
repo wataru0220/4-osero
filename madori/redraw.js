@@ -159,8 +159,8 @@ ${prev ? '1枚目は、前回の読み取り結果を元の図面に重ねたも
   const ms = e => root.CHAT.err(e && e.code), esc = s => A.esc(s);
   const stop = s => A.show(`<h3>描き直せませんでした</h3><p>${esc(s)}</p><div class="row"><button id="rB">範囲を選び直す</button><button data-x>閉じる</button></div>`, d => { $('#rB').onclick = () => job && job.back ? job.back() : d.close(); });
   // c=切り取った図面（canvas）、a=下図として残す形、fl=階、mm=1pxのmm（分かるとき）、back=範囲の画面に戻る
-  R.start = async function (c, a, fl, mm, back) {
-    const J = job = { c, a, fl, mm, back }, t = (a.t || []).filter(q => q[4]).map(q => [q[0] / a.w * 1000, q[1] / a.h * 1000, q[4]]); J.t = t; await read(J);
+  R.start = async function (c, a, fl, mm, back, use) { // use=AIを使わずに、囲んだ図面をそのまま敷く
+    const J = job = { c, a, fl, mm, back, use }, t = (a.t || []).filter(q => q[4]).map(q => [q[0] / a.w * 1000, q[1] / a.h * 1000, q[4]]); J.t = t; await read(J);
   };
   async function read(J, prev) {
     const ctl = new AbortController(); A.show(`<h3>${prev ? 'もう一度、見直しています…' : 'AIが図面を読んでいます…'}</h3><p id="rS" role="status">準備しています…</p><div class="rb"><i></i></div><div class="row"><button id="rX">やめる</button></div>`, d => { const off = () => { ctl.abort(); d.onclose = null; d.close(); if (prev && job === J) review(J); }; $('#rX').onclick = off; d.onclose = () => ctl.abort(); });
@@ -188,7 +188,7 @@ ${prev ? '1枚目は、前回の読み取り結果を元の図面に重ねたも
     const c = J.c, q = deg !== 180, o = canvas(q ? c.height : c.width, q ? c.width : c.height), g = o.getContext('2d'); g.translate(o.width / 2, o.height / 2); g.rotate(deg * Math.PI / 180); g.drawImage(c, -c.width / 2, -c.height / 2);
     J.t = J.t.map(t => [...(deg === 90 ? [1000 - t[1], t[0]] : deg === 180 ? [1000 - t[0], 1000 - t[1]] : [t[1], 1000 - t[0]]), t[2]]); keep(J, o);
   }
-  function need() { A.show(`<h3>AIでの描き直し</h3><p>${root.claude ? 'この画面ではAIを使えません。Claudeにログインした状態で、このページを開き直してください。' : '写真をAIで読んで描き直す機能は、claude.ai に置いた「マドリックス」で使えます。お使いのClaudeアカウントの枠で動くためです。'}</p><div class="row">${root.claude ? '' : `<button class="pri" id="rG">使えるページを開く</button>`}<button id="rB">範囲の画面に戻る</button></div>`, () => { if ($('#rG')) $('#rG').onclick = () => root.open(root.CHAT.url, '_blank', 'noopener'); $('#rB').onclick = () => job.back(); }); }
+  function need() { A.show(`<h3>AIでの描き直し</h3><p>${root.claude ? 'この画面ではAIを使えません。Claudeにログインした状態で、このページを開き直してください。' : 'このページではAIが動きません。「このまま図面に取り込む」を押すと、囲んだ図面を下に敷いて、部屋を拾ったり、なぞって描いたりできます。</p><p class="note">AIに自動で描かせたいとき：「AIのページを開く」→ そちらで同じ図面を取り込む →左上の☰「ファイルに保存」 → このページの☰「ファイルを開く」で読み込むと、続きを編集できます。'}</p><div class="row">${root.claude ? '' : `<button class="pri" id="rU">このまま図面に取り込む</button><button id="rG">AIのページを開く</button>`}<button id="rB">範囲の画面に戻る</button></div>`, () => { if ($('#rG')) $('#rG').onclick = () => root.open(root.CHAT.url, '_blank', 'noopener'); if ($('#rU')) $('#rU').onclick = () => job.use(); $('#rB').onclick = () => job.back(); }); }
   const calc = J => { J.s = R.solve(J.d, J.c.width, J.c.height, A.P.module, J.fix, J.mm); J.b = R.build(J.d, J.s, A.P); J.w = [...new Set(J.s.warn.concat(J.b.warn))]; };
   // 元の図面に、読み取った部屋・建具・寸法を重ねる
   function overlay(J, W, z0) {
