@@ -71,7 +71,7 @@
     else if (d.sym === 'oyako') { const k = Math.min(900, L * .74) - f, s = o.fu ? B - k : A + k; pane(A, s - 2, 0, sash); pane(s + 2, B, 0, sash); knob(s + (o.fu ? 60 : -60), 0); }
     else if (d.sym === 'fold') { const n = 2 * (o.n || (L > 1100 ? 2 : 1)); for (let i = 0; i < n; i++) pane(A + W / n * i + 2, A + W / n * (i + 1) - 2, 0, sash); }
     else { pane(A, B, 0, sash); if (!d.glass) knob(o.fu ? A + 60 : B - 60, 0); }
-    if (C.hasInn(o)) { const v = C.inSide(q) * (t + 28), c = '#f3f1ea'; M.box(T, a, v - 34, bot, a + f, v + 34, top, c); M.box(T, b - f, v - 34, bot, b, v + 34, top, c); M.box(T, a + f, v - 34, top - f, b - f, v + 34, top, c); M.box(T, a + f, v - 34, bot, b - f, v + 34, bot + 30, c); pane(A, (A + B) / 2 + 20, v - 14, c); pane((A + B) / 2 - 20, B, v + 14, c); }
+    if (C.hasInn(o)) { const v = C.inSide(q) * (t + 28), c = '#f3f1ea'; M.box(T, a, v - 34, bot, a + f, v + 34, top, c); M.box(T, b - f, v - 34, bot, b, v + 34, top, c); M.box(T, a + f, v - 34, top - f, b - f, v + 34, top, c); M.box(T, a + f, v - 34, bot, b - f, v + 34, bot + 30, c); const k = C.innKind(o), n = k === 's4' ? 4 : 2; if (k[0] === 's') for (let i = 0; i < n; i++) { const r = n === 4 ? (i === 1 || i === 2) : i % 2; pane(A + W / n * i - (i ? 20 : 0), A + W / n * (i + 1) + (i < n - 1 ? 20 : 0), v + (r ? 14 : -14), c); } else pane(A, B, v, c); }
     if (d.ent && d.sym === 'swing' && !o.type.startsWith('kat') && zt - zb > 1500) M.box(T, (A + B) / 2 + 150, -20, zb + 400, (A + B) / 2 + 210, 20, zt - 250, '#cfe0e6');
   }
 

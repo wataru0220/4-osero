@@ -101,7 +101,9 @@
     else if (sym === 'fold') { const n = o.n || (L > 1100 ? 2 : 1), pw = L / n / 2, k = pw * .8; for (let i = 0; i < n; i++) { const s = i < n / 2 ? 1 : -1, a = s > 0 ? -h + i * pw * 2 : h - (n - 1 - i) * pw * 2; ln(a, t, a + s * pw * .3, t + k); ln(a + s * pw * .3, t + k, a + s * pw * .6, t); } ln(-h, 0, h, 0, { w: .6, dash: [4, 3] }); }
     else if (sym === 'open') { ln(-h, -t, h, -t, { w: .6, dash: [4, 3] }); ln(-h, t, h, t, { w: .6, dash: [4, 3] }); }
     else if (sym === 'shut') { ln(-h, 0, h, 0, { w: 1.6, dash: [8, 3] }); }
-    if (C.hasInn(o)) { const s = C.inSide(q) * fv; bx(-h, s * (t + 12), h, s * (t + 62), { w: 1.3, stroke: '#0b8a6b', fill: '#a9efd3' }); ln(0, s * (t + 12), 0, s * (t + 62), { stroke: '#0b8a6b', w: 1.3 }); }
+    if (C.hasInn(o)) { const s = C.inSide(q) * fv, c = '#0b8a6b', k = C.innKind(o), a = t + 12, z = t + 72, v = (a + z) / 2, n = k === 's4' ? 4 : 2; bx(-h, s * a, h, s * z, { w: 1.1, stroke: c, fill: '#dcfbee' });
+      if (k[0] === 's') for (let i = 0; i < n; i++) { const r = n === 4 ? (i === 1 || i === 2) : i % 2, y = r ? z - 16 : a + 16; bx(-h + L / n * i - (i ? 25 : 0), s * (y - 12), -h + L / n * (i + 1) + (i < n - 1 ? 25 : 0), s * (y + 12), { w: .9, stroke: c, fill: '#4fd3a3' }); }
+      else { bx(-h, s * (v - 12), h, s * (v + 12), { w: .9, stroke: c, fill: '#4fd3a3' }); if (k === 'open') ln(-h, s * z, -h + L * .7, s * (z + L * .7), { w: .9, stroke: c }); } }
   };
 
   // --- 工事内容の書き込み・手書き --- mn＝文字の最小の大きさ（画面の点）

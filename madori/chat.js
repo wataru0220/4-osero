@@ -108,7 +108,7 @@
     // 内窓（二重窓）
     inner_window(o) {
       const on = o.on !== false, out = []; const take = () => A.D.opens.filter(q => q.wall && C.OPENS[q.o.type].glass); if (o.all) { const k0 = A.k; A.P.floors.forEach((_, i) => { A.k = i; A.derive(); take().forEach(q => out.push([i, q.o])); }); A.k = k0; A.derive(); } else if (o.room) { const r = find('room', o.room); take().filter(q => q.wall.pieces.some(p => (p.a === r || p.b === r) && p.s1 > q.s0 + 20 && p.s0 < q.s1 - 20)).forEach(q => out.push([A.k, q.o])); if (!out.length) err(`「${r.name}」には窓がありません`); } else for (const i of o.opens || []) { const q = find('open', i); if (!C.OPENS[q.type].glass) err(`${C.OPENS[q.type].n}には内窓を付けられません`); out.push([A.k, q]); }
-      const ch = out.filter(q => !!q[1].inn !== on); if (!out.length) err('窓が見つかりませんでした'); if (!ch.length) err(on ? 'その窓には、もう内窓が付いています' : 'その窓には、内窓が付いていません'); for (const [k, q] of ch) { if (on) q.inn = 1; else delete q.inn; marks.push({ t: 'open', id: q.id, k }); } A.derive(); return { t: `窓${ch.length}か所に${on ? '内窓を付けました' : '付いていた内窓を外しました'}`.replace('に付いて', 'の付いて') };
+      const spec = on && (o.kind || o.glass), ch = out.filter(q => !!q[1].inn !== on || spec); if (!out.length) err('窓が見つかりませんでした'); if (!ch.length) err(on ? 'その窓には、もう内窓が付いています' : 'その窓には、内窓が付いていません'); for (const [k, q] of ch) { if (on) C.setInn(q, o.kind || q.ik, o.glass || q.ig); else C.offInn(q); marks.push({ t: 'open', id: q.id, k }); } A.derive(); return { t: `窓${ch.length}か所に${on ? '内窓を付けました' : '付いていた内窓を外しました'}`.replace('に付いて', 'の付いて') };
     },
     add_item(o) {
       const r = find('room', o.room), d = LIST[o.type]; if (!d) err('その部品は用意がありません'); const M = A.P.module, mk = () => ({ id: C.uid(), type: o.type, x: 0, y: 0, r: 0, w: num(o.width, 100, 9000, d.w), d: d.d, h: d.h, f: 0 }), F = A.F(), box = i => { const s = Math.abs(Math.sin(i.r * Math.PI / 180)) > .7, a = (s ? i.d : i.w) / 2, b = (s ? i.w : i.d) / 2; return [i.x - a, i.y - b, i.x + a, i.y + b]; }, hit = (a, b) => a[0] < b[2] - 5 && a[2] > b[0] + 5 && a[1] < b[3] - 5 && a[3] > b[1] + 5, flat = i => LIST[i.type].g === '電気';
@@ -190,7 +190,7 @@
 {"op":"add_open","room":"id","side":"down","type":"hakidashi","inner":true} 外に面した壁に窓や玄関を付ける。inner は内窓つき
 {"op":"open","open":"id","type":"hikido","width":1650,"height":2000,"sill":0,"flip":"hand"} 建具を変える（必要なものだけ。flip は hand=左右 inout=内外）
 {"op":"del_open","open":"id"} 建具をなくして壁にする
-{"op":"inner_window","opens":["id"],"on":true} 内窓。opens の代わりに "room":"id" か "all":true でもよい
+{"op":"inner_window","opens":["id"],"on":true,"kind":"s2","glass":"lowe"} 内窓（二重サッシ）。kind と glass は言われたときだけ（kind: s2=引違い2枚 s4=引違い4枚 open=開き窓 fix=FIX、glass: single=単板 pair=複層 lowe=Low-E複層 vac=真空）。opens の代わりに "room":"id" か "all":true でもよい
 {"op":"add_item","room":"id","type":"sofa3","side":"left","at":0.5} 家具・設備を置く　{"op":"item","item":"id","type":"taimen"} 入れ替える　{"op":"del_item","item":"id"} なくす
 {"op":"note","kind":"chg","room":"id","text":"床を張り替える"} 工事の内容を書き込む。room の代わりに open か item でもよい。kind は ${Object.entries(C.NOTES).map(([i, d]) => i + '=' + d.n).join(' ')}
 {"op":"look","ext":"#ffffff","roof":"#333333","door":"#7a4f2e","wall":"#f7f4ee","extMat":"siding"} 家の色（必要なものだけ）

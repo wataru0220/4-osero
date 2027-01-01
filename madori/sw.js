@@ -1,8 +1,8 @@
 // ===== マドリックス Service Worker =====
-// SW_VERSION: 2027-01-01v
+// SW_VERSION: 2027-01-01w
 // PWA「アプリにする（ホーム画面に追加）」を可能にし、オフラインでも使えるようにする。
 // 方針：ネット優先（常に最新を取得）＋失敗時はキャッシュへ退避。
-const CACHE = 'madori-v25';
+const CACHE = 'madori-v26';
 const SHELL = ['./', './index.html', './styles.css', './core.js', './parts.js', './plan.js', './view3d.js', './style.js', './compare.js', './import.js', './chat.js', './redraw.js', './reader.js', './stairs.js', './app.js', './manifest.json',
                './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 

@@ -80,6 +80,12 @@
   // 内窓（二重窓）を付けられるのは、ガラスの窓だけ。室内側の向き（壁の法線の＋側なら1）
   C.inSide = q => { const m = (q.s0 + q.s1) / 2, ps = q.wall.pieces || [], p = ps.find(v => v.s0 <= m && v.s1 >= m) || ps[0]; return !p || C.isIn(p.a) ? 1 : -1; };
   C.hasInn = o => !!(o.inn && C.OPENS[o.type].glass);
+  // 内窓の開き方 o.ik とガラス o.ig（どちらも、なければおまかせ・指定なし）
+  C.INN = { s2: '引違い2枚', s4: '引違い4枚', open: '開き窓', fix: 'FIX' }; C.INNG = { single: '単板ガラス', pair: '複層ガラス', lowe: 'Low-E複層ガラス', vac: '真空ガラス' };
+  const has = (L, k) => Object.prototype.hasOwnProperty.call(L, k);
+  C.innKind = o => has(C.INN, o.ik) ? o.ik : (o.n || C.OPENS[o.type].panes) === 4 ? 's4' : o.w < 600 ? 'open' : 's2';
+  C.innName = o => `内窓（${C.INN[C.innKind(o)]}${has(C.INNG, o.ig) ? '・' + C.INNG[o.ig] : ''}）`;
+  C.setInn = (o, k, g) => { o.inn = 1; if (has(C.INN, k)) o.ik = k; else delete o.ik; if (has(C.INNG, g)) o.ig = g; else delete o.ig; }; C.offInn = o => { delete o.inn; delete o.ik; delete o.ig; };
   C.uid = () => Math.random().toString(36).slice(2, 9);
   C.newProject = function (name) {
     return {
@@ -317,7 +323,7 @@
       total += a; fl.push({ rooms: rs, area: a, out });
       for (const q of D.opens) {
         const o = q.o; if (o.type === 'nuki' || !q.wall) continue;
-        const key = [o.type, o.w, o.h, o.sill, o.n || '', C.hasInn(o) ? 1 : ''].join('/');
+        const key = [o.type, o.w, o.h, o.sill, o.n || '', C.hasInn(o) ? C.innName(o) : ''].join('/');
         (opens[key] = opens[key] || { o, n: 0, by: {} }).n++; opens[key].by[k] = (opens[key].by[k] || 0) + 1;
       }
     });
