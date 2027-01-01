@@ -597,7 +597,42 @@ const WALK_DEMO = [
 ];
 
 // ---------- 参考にした資料 ----------
+// ---------- おもてなし茶会（chakai.js）：お茶を点てて、動物のお客さまをもてなす ----------
+// taste: 好みの濃さ（-1 うすめ / 0 ふつう / 1 こいめ）。「ふつう」の抹茶の量は上の点前の手順と同じ（表千家＝一杓半、裏千家＝二杓）。
+//   hello の中に、かならず「うすめ・ふつう・こいめ」のどれかを入れる（これを聞いて抹茶の量を決める遊びなので）
+// trick: 点てているときなどに起こること（chakai.js）。voice: 話し声の高さ
+const GUESTS = [
+  { id: 'tanuki', name: 'たぬきのポンタ', taste: 0, trick: '', voice: 62,
+    hello: '茶釜に化けるのは得意だけど、点てるのは苦手だポン。ふつうの濃さで、一服たのむポン！',
+    happy: 'ポンポコポン！ おなかのたいこが、とまらないポン！' },
+  { id: 'neko', name: 'ねこのミケ', taste: -1, trick: 'paw', voice: 81,
+    hello: 'うすめが好きにゃ。動くものを見ると、つい手が出ちゃうけど、気にしないでにゃ。',
+    happy: 'ゴロゴロ…。このまま、ひざの上でねむりたいにゃ。' },
+  { id: 'usagi', name: 'うさぎのモチ', taste: 0, trick: 'hop', voice: 86,
+    hello: 'ふつうの濃さがいいな。お茶がうれしくて、じっとしていられないぴょん！',
+    happy: 'ぴょーん！ 月まで、とんでいけそうだぴょん！' },
+  { id: 'kuma', name: 'くまのゴロ', taste: 1, trick: 'sleepy', voice: 50,
+    hello: 'ふわあ…冬ごもりの前で、ねむいんだ…。こいめのお茶を、いそいでたのむよ…。',
+    happy: 'おおっ、目がさめた！ …あれ、これじゃあ冬ごもりができないぞ？' },
+  { id: 'kaeru', name: 'かえるのケロ', taste: -1, trick: 'rain', voice: 74,
+    hello: '雨をつれてきたケロ。うすめを、さらっといただくケロ。',
+    happy: 'ケロケロ！ 雨の日のお茶も、いいものだケロ。' },
+  { id: 'kitsune', name: 'きつねのコン', taste: 1, trick: 'spin', voice: 76,
+    hello: 'こいめでおねがいします、コン。お茶碗には、くるくる回る術をかけておきました。',
+    happy: 'まいりました、コン。化かすつもりが、こちらがうっとりです。' },
+  { id: 'fukurou', name: 'ふくろうのホウ', taste: 0, trick: 'night', voice: 57,
+    hello: '夜咄の席は、ほのかな灯りでいただくもの。ふつうの濃さで、たのもう。ホウ。',
+    happy: 'ホウ、ホウ。灯りにうかぶお茶の緑の、なんと美しいことか。' },
+  { id: 'tsuru', name: 'つるのチヨ', taste: 1, trick: 'gentle', voice: 79,
+    hello: 'こいめを、しとやかに。お茶がこぼれないよう、やさしく点ててくださいね。',
+    happy: '千年生きてきて、いちばんの一服でした。' },
+];
+// 大寄せの茶会（つぎつぎにお客さまが来る）での注文。taste の -1・0・1 の順
+const ORDERS = ['うすめで、おねがいします。', 'ふつうの濃さで、おねがいします。', 'こいめで、おねがいします。'];
+
 const REFERENCES = [
+  { t: '京都府茶業研究所「お茶のおいしい入れ方 抹茶」（抹茶約2g・お湯70ml）', u: 'https://www.pref.kyoto.jp/chaken/irekata_maccha.html' },
+  { t: '丸久小山園「抹茶の点て方」（茶筅のふり方・お湯約70ml）', u: 'https://www.marukyu-koyamaen.co.jp/leaflet/enjoy_making_ja.pdf' },
   { t: '表千家不審菴「形とふるまい：お茶をのむ」', u: 'https://www.omotesenke.jp/list5/list5-1/list5-1-2/' },
   { t: '表千家不審菴「和のふるまい」', u: 'https://www.omotesenke.jp/list5/list5-1/list5-1-1/' },
   { t: '表千家不審菴「茶事の流れ：初座」', u: 'https://www.omotesenke.jp/list5/list5-3/list5-3-3/' },

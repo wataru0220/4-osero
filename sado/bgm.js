@@ -24,7 +24,8 @@ const BGM = (function () {
     const wet = ac.createGain(); wet.gain.value = 0.32;
     bus.connect(master); bus.connect(delay); delay.connect(tone); tone.connect(fb); fb.connect(delay); tone.connect(wet); wet.connect(master);
     master.connect(ac.destination);
-    return { ac, master, bus };
+    const fx = ac.createGain(); fx.gain.value = 0.9; fx.connect(ac.destination);   // 効果音の通り道（動画中に音楽を小さくしても変わらない）
+    return { ac, master, bus, fx };
   }
 
   // 琴の音：三角波（胴の響き）＋のこぎり波（爪の当たり）を短く。len は余韻の長さ
@@ -146,5 +147,64 @@ const BGM = (function () {
     return { peak, rms: Math.sqrt(sum / d.length) };
   }
 
-  return { start, stop, duck, test, get playing() { return playing; }, get started() { return started; } };
+  // ---------- 効果音 ----------
+  // これも音源ファイルなしで、その場で作る。音楽と同じ五音を使うので、いつ鳴っても濁らない。
+  // ホームの「音楽・効果音」がオフのあいだは鳴らさない
+  const se = (function () {
+    const on = () => (G && playing ? { ac: G.ac, bus: G.fx } : null);
+    let buf = null;
+    // 雑音のうち、高さ f0→f1 の帯だけを鳴らす（サッ・シャッ・ピチャ）
+    function puff(e, t, dur, f0, f1, q, vol) {
+      if (!buf) { buf = e.ac.createBuffer(1, e.ac.sampleRate, e.ac.sampleRate); const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const s = e.ac.createBufferSource(), f = e.ac.createBiquadFilter(), g = e.ac.createGain();
+      s.buffer = buf; s.loop = true; f.type = 'bandpass'; f.Q.value = q;
+      f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.012, dur * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(f); f.connect(g); g.connect(e.bus); s.start(t, Math.random() * 0.8); s.stop(t + dur + 0.02);
+    }
+    function tone(e, t, f0, f1, dur, vol, type) {
+      const o = e.ac.createOscillator(), g = e.ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(e.bus); o.start(t); o.stop(t + dur + 0.02);
+    }
+    const wood = (e, t, v) => { tone(e, t, 1150, 760, 0.07, v); puff(e, t, 0.03, 2400, 1500, 2, v * 0.6); };   // 木や竹の「コン」
+    const play = (f) => (...a) => { const e = on(); if (e) f(e, e.ac.currentTime, ...a); };
+    return {
+      tap: play((e, t) => wood(e, t, 0.1)),
+      // 正解。続けて当たるほど、琴の音が一段ずつ上がる（上まで行ったら下りてくる）
+      ok: play((e, t, n) => { const m = SCALE.length - 1, k = ((n || 0) + 3) % (m * 2), i = k > m ? m * 2 - k : k; pluck(e, SCALE[i], t, 0.3, 1.3); pluck(e, SCALE[i] + 12, t + 0.07, 0.1, 0.9); }),
+      ng: play((e, t) => { tone(e, t, 150, 58, 0.34, 0.5); puff(e, t, 0.09, 420, 200, 1, 0.2); }),           // 太鼓の「ドン」
+      great: play((e, t) => { [66, 69, 74, 78, 81].forEach((m, i) => pluck(e, m, t + i * 0.075, 0.24, 1.8)); chime(e, 90, t + 0.42); chime(e, 93, t + 0.6); }),
+      fail: play((e, t) => { [69, 66, 62, 57].forEach((m, i) => pluck(e, m, t + i * 0.2, 0.24, 1.6)); tone(e, t + 0.8, 120, 50, 0.5, 0.4); }),
+      don: play((e, t) => { tone(e, t, 170, 62, 0.5, 0.42); pluck(e, 62, t + 0.05, 0.2, 2); pluck(e, 69, t + 0.16, 0.18, 2); }),
+      scoop: play((e, t) => puff(e, t, 0.13, 5200, 2600, 0.8, 0.25)),
+      tok: play((e, t) => { wood(e, t, 0.16); wood(e, t + 0.1, 0.12); }),                                     // 茶杓を茶碗のふちで「トントン」
+      shaka: play((e, t, odd, v) => puff(e, t, 0.085, odd ? 3600 : 2700, odd ? 2500 : 3500, 1.1, 0.13 + 0.24 * (v || 0.5))),
+      splash: play((e, t) => { puff(e, t, 0.14, 1800, 500, 1.4, 0.3); tone(e, t, 620, 210, 0.13, 0.14); }),
+      rain: play((e, t) => tone(e, t, 1500, 880, 0.07, 0.07)),
+      turn: play((e, t) => puff(e, t, 0.05, 900, 700, 2, 0.06)),
+      meow: play((e, t) => { tone(e, t, 620, 980, 0.1, 0.13, 'sawtooth'); tone(e, t + 0.1, 980, 560, 0.2, 0.13, 'sawtooth'); }),
+      sip: play((e, t, last) => { const n = last ? 7 : 4; for (let i = 0; i < n; i++) puff(e, t + i * 0.05, 0.055, 1500 + i * 90, 2000 + i * 90, 2.2, 0.24); }),
+      // お客さまの話し声。人の声ではなく、音の粒で「しゃべっている感じ」を出す
+      voice: play((e, t, midi, len) => { const n = Math.min(16, Math.max(3, Math.round((len || 20) / 3))); for (let i = 0; i < n; i++) { const f = hz(midi + pick([-3, -1, 0, 0, 2, 4])); tone(e, t + i * 0.085, f, f * 1.07, 0.07, 0.13, 'triangle'); } }),
+      // お湯をそそぐ音。茶碗に湯がたまるほど高くなる。set(0〜1)・stop()
+      pour() {
+        const e = on();
+        if (!e) return { set() {}, stop() {} };
+        puff(e, e.ac.currentTime, 0.02, 1000, 1000, 1, 0.001);   // 雑音のもとを用意する
+        const s = e.ac.createBufferSource(), f = e.ac.createBiquadFilter(), g = e.ac.createGain(), t = e.ac.currentTime;
+        s.buffer = buf; s.loop = true; f.type = 'bandpass'; f.Q.value = 2.4; f.frequency.value = 480;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.12);
+        s.connect(f); f.connect(g); g.connect(e.bus); s.start(t);
+        return {
+          set: (k) => f.frequency.setTargetAtTime(480 + k * 1100, e.ac.currentTime, 0.05),
+          stop: () => { const n = e.ac.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), n); g.gain.exponentialRampToValueAtTime(0.0001, n + 0.12); s.stop(n + 0.15); },
+        };
+      },
+    };
+  })();
+
+  return { start, stop, duck, test, se, get playing() { return playing; }, get started() { return started; } };
 })();
+const SE = BGM.se;

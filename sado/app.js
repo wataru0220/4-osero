@@ -40,7 +40,8 @@
   const DISCLAIMER = `<div class="note">${L('※ 流派の違いは「一般にそう教えられることが多い」代表的なものです。細部は教室・先生・点前の種類によって異なります。お稽古では先生の教えを優先してください。')}</div>`;
   const RUBY_MODES = [['all', 'ぜんぶ'], ['term', '茶道のことばだけ'], ['none', 'なし']];
   const FOAM_SHORT = { full: 'たっぷり', mikazuki: '控えめ（三日月）' };
-  const say = (expr, html) => `<div class="talk"><span class="mc">${ART.mascot(expr)}</span><div class="bub">${html}</div></div>`;
+  // まっちゃんの吹き出し。pic を渡すと、その絵（お客さまなど）が話す
+  const say = (expr, html, pic) => `<div class="talk"><span class="mc">${pic || ART.mascot(expr)}</span><div class="bub">${html}</div></div>`;
   const lives = (miss) => `<span class="lives" aria-label="${esc(L('のこり{n}', { n: MAX_MISS - miss }))}">${[...Array(MAX_MISS)].map((_, i) => ART.life(i < MAX_MISS - miss)).join('')}</span>`;
   const FAIL = `<div class="fail"><span>${L('失格')}</span></div>`;
   // 参考にした資料（作法の出典）
@@ -60,10 +61,10 @@
     ART.setGender(save.gender);
   }
   let toastTimer = null;
-  function toast(expr, text) {
+  function toast(expr, text, pic) {
     let t = document.getElementById('toast');
     if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
-    render(say(expr, esc(text)), t);
+    render(say(expr, esc(text), pic), t);
     t.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
@@ -81,6 +82,15 @@
     }
     document.body.appendChild(box);
     setTimeout(() => box.remove(), 4000);
+  }
+  // 続けて正解すると「×2、×3…」と出る
+  function combo(n, el) {
+    if (n < 2 || !el) return;
+    const r = el.getBoundingClientRect(), c = document.createElement('div');
+    c.className = 'combo'; c.textContent = `×${n}`;
+    c.style.left = `${Math.min(window.innerWidth - 60, r.right - 50)}px`; c.style.top = `${Math.max(70, r.top - 8)}px`;
+    c.style.fontSize = `${Math.min(2.6, 1.3 + n * .12)}rem`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 900);
   }
   function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
 
@@ -131,7 +141,7 @@
 
   // ---------- 画面の移動・戻る ----------
   // 戻る先は「ひとつ上の画面」。スマホの戻る操作（ブラウザの戻る）でも同じ動きにする。
-  const PARENT = { install: 'home', course: 'home', seqList: 'home', seqPlay: 'seqList', simMonths: 'home', simPlay: 'simMonths', quiz: 'home', dougu: 'home', walkList: 'home', walkPlay: 'walkList', videoList: 'home', videoPlay: 'videoList', zukan: 'home', compare: 'home' };
+  const PARENT = { install: 'home', course: 'home', seqList: 'home', seqPlay: 'seqList', chakai: 'home', chakaiPlay: 'chakai', oyose: 'chakai', simMonths: 'home', simPlay: 'simMonths', quiz: 'home', dougu: 'home', walkList: 'home', walkPlay: 'walkList', videoList: 'home', videoPlay: 'videoList', zukan: 'home', compare: 'home' };
   let cur = { name: 'home' };
   let leaveHook = null;   // 画面を離れるときの後片付け（動画のタイマー・読み上げ）
   const parentOf = (c) => (c.name === 'zukan' && c.arg) ? { name: 'zukan' } : { name: PARENT[c.name] || 'home' };
@@ -180,6 +190,13 @@
     return { hearth: mo.ro ? '炉' : '風炉', kama: (save.school === 'ura' && mo.kamaUra) || mo.kama, cupKey: mo.cup };
   }
   const stampCount = () => MONTHS.slice(1).filter((x) => bucket('stamp')[x.m] || bucket('sim')[x.m] >= 80).length;
+  // おもてなし茶会でもてなしたお客さまが、ホームの茶席へ遊びに来る（さわると話す）
+  function visitor() {
+    const v = save.school ? CK.met() : [];
+    if (!v.length) return '';
+    const g = v[Math.floor(Math.random() * v.length)];
+    return `<button class="visitor" data-visitor="${g.id}" aria-label="${esc(L(g.name))}">${ART.guest(g.id, 'normal')}</button>`;
+  }
   const GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12 H21 M12 3 Q6.5 12 12 21 M12 3 Q17.5 12 12 21" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   function home() {
     const s = save.school, m = thisMonth();
@@ -189,6 +206,7 @@
       const seqDone = Object.keys(bucket('seq')).length;
       const walkDone = Object.keys(bucket('walk')).filter((k) => k.includes('|')).length;
       menu = `
+      <button class="btn ck-feature" data-go="chakai"><span class="ck-fpic">${['usagi', 'tanuki', 'neko', 'kitsune', 'fukurou'].map((id) => ART.guest(id, CK.met().some((g) => g.id === id) ? 'joy' : 'normal')).join('')}</span><span class="t">${L('おもてなし茶会')}</span><span class="d">${L('指で茶筅をふってお茶を点て、動物のお客さまをもてなそう（お客さま {a}/{b}）', { a: CK.met().length, b: GUESTS.length })}</span></button>
       <h3>${L('あそんで覚える')}</h3>
       <div class="menu">
         ${item('seqList', 'seq', L('① お点前の順序'), L('絵のカードを正しい順に並べる（{a}/{b} 修了）', { a: seqDone, b: SEQUENCES.length }))}
@@ -209,7 +227,7 @@
     render(`
       <div class="langbar"><label>${GLOBE}<select id="lang" aria-label="Language / 言語">${LANGS.map((l) => `<option value="${l.code}"${l.code === I18N.code ? ' selected' : ''}>${l.name}</option>`).join('')}</select></label></div>
       <div class="top">
-        <div class="hero-pic">${ART.room(m, seasonPick(m), { school: s })}</div>
+        <div class="hero-pic">${ART.room(m, seasonPick(m), { school: s })}${visitor()}</div>
         <p class="cap">${L('今月（{month}・{name}）の茶席', { month: monthName(m), name: L(MONTHS[m].name) })}</p>
         <h1>${L('茶の湯みち')}</h1>
         ${say('happy', L('ようこそ！ わたしは<b>まっちゃん</b>。いっしょに茶道をまなぼう！'))}
@@ -222,8 +240,14 @@
       <div class="rubyset"><span class="lbl">${L('お点前をする人')}</span>${Object.entries(GENDERS).map(([k, g]) => `<button class="seg ${save.gender === k ? 'on' : ''}" data-gender="${k}">${I18N.ja ? `${g.name}（${k === 'm' ? '男手前' : '女手前'}）` : L(k === 'm' ? '男手前' : '女手前')}</button>`).join('')}</div>
       ${menu || `<p class="sub center">${L('まずは学びたい流派をえらんでください。<br>あとから切り替えられます。')}</p>`}
       ${I18N.ja ? `<div class="rubyset"><span class="lbl">ふりがな</span>${RUBY_MODES.map(([k, l]) => `<button class="seg ${save.ruby === k ? 'on' : ''}" data-ruby="${k}">${l}</button>`).join('')}</div>` : ''}
-      <div class="rubyset"><span class="lbl">BGM</span><button class="seg ${save.bgm ? 'on' : ''}" data-bgmset="on">${L('オン')}</button><button class="seg ${save.bgm ? '' : 'on'}" data-bgmset="off">${L('オフ')}</button></div>
+      <div class="rubyset"><span class="lbl">${L('音楽・効果音')}</span><button class="seg ${save.bgm ? 'on' : ''}" data-bgmset="on">${L('オン')}</button><button class="seg ${save.bgm ? '' : 'on'}" data-bgmset="off">${L('オフ')}</button></div>
       ${DISCLAIMER}`);
+    const vis = app.querySelector('.visitor');
+    if (vis) vis.onclick = () => {
+      const g = GUESTS.find((x) => x.id === vis.dataset.visitor);
+      vis.innerHTML = ART.guest(g.id, 'joy'); vis.classList.remove('hop'); void vis.offsetWidth; vis.classList.add('hop');
+      SE.voice(g.voice, L(g.happy).length); toast('joy', L(g.happy), ART.guest(g.id, 'joy'));
+    };
     app.querySelector('#lang').onchange = (e) => I18N.setLang(e.target.value);
     app.querySelectorAll('[data-school]').forEach((b) => b.onclick = () => { save.school = b.dataset.school; persist(); go('home'); });
     app.querySelectorAll('[data-ruby]').forEach((b) => b.onclick = () => { save.ruby = b.dataset.ruby; persist(); go('home'); });
@@ -312,7 +336,7 @@
   function seqPlay(id) {
     const q = SEQUENCES.find((x) => x.id === id);
     const steps = stepsOf(q).map((st, i) => ({ i, text: stepText(st), p: st.p }));
-    let pool = shuffle(steps), next = 0, miss = 0, missHere = 0;
+    let pool = shuffle(steps), next = 0, miss = 0, missHere = 0, streak = 0;
     const pic = (s) => ART.step(s.p, save.school);
     // 手順が多いときは、置いたカードを直近の3枚だけ見せ（前は折りたたむ）、選ぶカードも小さめにする
     const long = steps.length > 14, KEEP = 3;
@@ -329,13 +353,13 @@
       app.querySelectorAll('.pool .btn').forEach((b) => b.onclick = () => {
         const i = +b.dataset.i;
         if (i === next) {
-          next++; missHere = 0; pool = pool.filter((s) => s.i !== i);
+          next++; missHere = 0; pool = pool.filter((s) => s.i !== i); SE.ok(next - 1); combo(++streak, b);
           if (next === steps.length) return done();
           draw();
         } else {
-          miss++; missHere++;
+          miss++; missHere++; streak = 0;
           if (miss >= MAX_MISS) return fail();
-          shake(b);
+          shake(b); SE.ng();
           app.querySelector('.lives').outerHTML = lives(miss);
           toast('oops', missHere >= 2 ? L('光っているカードがヒントだよ') : L('あれれ？ {n}番目はちがうよ', { n: next + 1 }));
           if (missHere === 2) setTimeout(draw, 380);
@@ -353,9 +377,11 @@
         <button class="btn primary" data-go="seqPlay:${id}">${L('もう一度')}</button>
         <button class="btn" data-go="videoPlay:${id}">${L('この作法の動画を見る')}</button>
         <button class="btn" data-go="seqList">${L('ほかの作法へ')}</button>`);
+      SE.great();
       if (miss === 0) confetti();
     }
     function fail() {
+      SE.fail();
       render(head(L(q.title)) + FAIL + say('sad', L('ミスが{n}回になりました。正しい順序を見て、もう一度ちょうせんしよう！', { n: MAX_MISS })) + `
         <h3>${L('正しい順序と解説')}</h3>
         ${answerList(q)}
@@ -430,7 +456,7 @@
         ${idx > 0 ? `<button class="btn ghost" id="prev">${L('‹ 前の問題にもどる')}</button>` : ''}`);
       app.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
         if (busy) return;
-        busy = true;
+        busy = true; SE.tap();
         ans[q.k] = b.dataset.c;
         app.querySelectorAll('[data-c]').forEach((x) => x.classList.toggle('sel', x === b));
         setTimeout(() => { busy = false; idx++; idx < Q.length ? draw() : result(); }, 200);
@@ -458,6 +484,7 @@
         <button class="btn primary" data-go="simPlay:${m}">${L('もう一度')}</button>
         <button class="btn" data-go="simMonths">${L('ほかの月へ')}</button>
         ${DISCLAIMER}`);
+      if (pass) SE.great(); else SE.fail();
       if (pass && missN === 0) confetti();
     }
     draw();
@@ -466,7 +493,7 @@
   // ---------- ③④ クイズ（知識・お道具の名前当て） ----------
   // list: [{ q, qpic, big, tag, tagColor, c:[{t, pic}], picOnly, a, e, rev }]
   function playQuiz(cfg) {
-    let idx = 0, ok = 0, miss = 0;
+    let idx = 0, ok = 0, miss = 0, streak = 0;
     const wrong = [], n = cfg.list.length;
     function draw() {
       const q = cfg.list[idx];
@@ -480,7 +507,7 @@
       const btns = app.querySelectorAll('[data-i]');
       btns.forEach((b) => b.onclick = () => {
         const i = +b.dataset.i, good = i === q.a;
-        if (good) ok++; else { miss++; wrong.push(q); }
+        if (good) { ok++; SE.ok(streak++); combo(streak, b); } else { miss++; streak = 0; wrong.push(q); SE.ng(); }
         btns.forEach((x) => { x.onclick = null; if (+x.dataset.i === q.a) x.classList.add('right'); });
         if (!good) b.classList.add('wrong');
         app.querySelectorAll('.lbl.hide').forEach((x) => x.classList.remove('hide'));
@@ -501,6 +528,7 @@
         : `<div class="big">${ok}<span class="unit"> / ${n}</span></div>` + say(perfect ? 'joy' : 'happy', L('称号：<b>{rank}</b>（最高 {best}/{n}）', { rank: cfg.rank(ok), best: b.best, n })))
         + (wrong.length ? `<h3>${L('まちがえた問題')}</h3><div class="card">${wrong.map((q) => `<div class="res">${q.rev ? `<span class="rpic">${q.rev}</span>` : '<span class="mk x">×</span>'}<div><b>${esc(q.q)}</b><br>${L('正解：{v}', { v: esc(q.c[q.a].t) })}<small>${esc(q.e)}</small></div></div>`).join('')}</div>` : '')
         + `<button class="btn primary" data-go="${cfg.screen}">${L('もう一度（問題が変わります）')}</button><button class="btn" data-go="home">${L('ホームへ')}</button>`);
+      if (failed) SE.fail(); else SE.great();
       if (perfect) confetti();
     }
     draw();
@@ -640,7 +668,7 @@
       if (here) render(L(WALK_GOALS[g].label), act);
     }
     function missed(msg) {
-      miss++;
+      miss++; SE.ng();
       app.querySelector('.lives').outerHTML = lives(miss);
       shake(board);
       if (miss >= MAX_MISS) { fail(msg); return true; }
@@ -652,7 +680,7 @@
       if (!f || asking) return;
       const kind = f.dataset.kind, stride = !!f.dataset.stride;
       if (kind !== 'mat') { missed(fill(WALK_MISS[kind])); return; }
-      pos = [+f.dataset.x, +f.dataset.y]; steps++;
+      pos = [+f.dataset.x, +f.dataset.y]; steps++; SE.tap();
       placeToken(pos, stride ? 'hop' : 'step');
       const g = goals[gi];
       if (stride && !strided) { strided = true; talk('joy', L('縁を踏まずに越えました！ その調子。')); }
@@ -672,7 +700,7 @@
         asking = false;
         app.querySelector('#wk-ask').innerHTML = '';
         render(`<div class="viewpic">${ART.viewPic(def.pic)}</div>` + say('joy', esc(fill(q.e))), app.querySelector('#wk-talk'));
-        gi++; update();
+        gi++; update(); SE.ok(gi * 2);
       });
     };
     function clear() {
@@ -694,9 +722,11 @@
       document.getElementById('wk-me').style.display = 'none';
       document.getElementById('wk-npc').innerHTML = seatedNpc(room, WALK_ROLES.filter((r) => r !== role))
         + ART.walkNpc(room.seats[role.id][0], room.seats[role.id][1], role.color, save.gender === 'm') + ART.walkHost(room, save.school);
+      SE.great();
       if (miss === 0) confetti();
     }
     function fail(reason) {
+      SE.fail();
       render(head(title) + FAIL + say('sad', `${esc(reason)}<br>${L('ミスが{n}回になりました。', { n: MAX_MISS })}`) + `
         <div class="card"><b>${L('{room}の席', { room: esc(L(room.name)) })}</b><p>${esc(L(room.note))}</p></div>
         <div class="card"><b>${L('席入りの心得')}</b><ul class="pt">${WALK_RULES.map((r) => `<li>${esc(L(r))}</li>`).join('')}</ul></div>
@@ -955,7 +985,10 @@
       ${DISCLAIMER}`);
   }
 
-  const SCREENS = { home, install, course, seqList, seqPlay, simMonths, simPlay, quiz, dougu, walkList, walkPlay, videoList, videoPlay, zukan, compare };
+  // ---------- おもてなし茶会（chakai.js） ----------
+  const CK = makeChakai({ app, L, SEP, MAX_MISS, FAIL, esc, render, head, say, lives, stars, sc, bucket, persist, confetti, onLeave: (f) => { leaveHook = f; } });
+
+  const SCREENS = { home, install, course, chakai: CK.list, chakaiPlay: CK.play, oyose: CK.oyose, seqList, seqPlay, simMonths, simPlay, quiz, dougu, walkList, walkPlay, videoList, videoPlay, zukan, compare };
   document.title = L('茶の湯みち');
   // アイコン長押しのショートカット（index.html#seqList など）から開いたときは、その画面へ
   const startHash = decodeURIComponent(location.hash.slice(1));

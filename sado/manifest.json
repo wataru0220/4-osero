@@ -2,7 +2,7 @@
   "id": "/4-osero/sado/index.html",
   "name": "茶の湯みち｜表千家・裏千家の作法をまなぶ",
   "short_name": "茶の湯みち",
-  "description": "表千家・裏千家のコース別に、お点前の順序・季節の茶席・お道具・畳の歩き方を、ゲームと動く解説で学べる茶道アプリ。",
+  "description": "表千家・裏千家のコース別に、指で茶筅をふってお茶を点てるおもてなし茶会や、お点前の順序・季節の茶席・お道具・畳の歩き方を、ゲームと動く解説で楽しく学べる茶道アプリ。",
   "lang": "ja",
   "start_url": "./index.html",
   "scope": "./",
@@ -17,6 +17,7 @@
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
+    { "name": "おもてなし茶会", "short_name": "おもてなし", "url": "./index.html#chakai", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "お点前の順序", "short_name": "順序", "url": "./index.html#seqList", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "茶室の歩き方", "short_name": "歩き方", "url": "./index.html#walkList", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "お道具の名前当て", "short_name": "名前当て", "url": "./index.html#dougu", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },

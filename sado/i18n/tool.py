@@ -4,7 +4,7 @@
 #   python sado/i18n/tool.py missing en [file]   英語の訳が足りない文を一覧（file を付けると JSON で書き出す）
 #   python sado/i18n/tool.py merge en new.json   {"日本語の文": "訳"} の JSON を en.js に足す（差し込み {…}・タグを点検）
 #
-# 訳す文 = app.js の '日本語'（L() で訳して出す）＋ data.js の日本語の文字列すべて ＋ art.js の I18N.L('…')。
+# 訳す文 = app.js・chakai.js の '日本語'（L() で訳して出す）＋ data.js の日本語の文字列すべて ＋ art.js の I18N.L('…')。
 # ふりがなの設定（日本語のときだけ出す）は除く。
 import json, os, re, sys
 
@@ -16,7 +16,7 @@ HAN = re.compile('[一-鿿]')
 PH = re.compile(r'\{(\w+)\}')
 TAG = re.compile(r'</?[a-zA-Z][^>]*>')
 BS = chr(92)
-JA_ONLY = {'ぜんぶ', '茶道のことばだけ', 'なし', 'ふりがな',
+JA_ONLY = {'半杓', '一杓', '一杓半', '二杓', '二杓半', '三杓', '<span class="unit">名</span>', 'ぜんぶ', '茶道のことばだけ', 'なし', 'ふりがな',
            '絵が動いて、わたしが声で作法を説明するよ。字幕にもフリガナが付くから、いっしょに読んでみてね。'}
 CODES = [f[:-3] for f in sorted(os.listdir(HERE)) if f.endswith('.js')]
 
@@ -91,7 +91,7 @@ def unescape(s):
 def source_keys():
     keys = {}
     rd = lambda f: open(os.path.join(SADO, f), encoding='utf-8').read()
-    for f, only_l in (('app.js', False), ('art.js', True), ('data.js', False)):
+    for f, only_l in (('app.js', False), ('chakai.js', False), ('art.js', True), ('data.js', False)):
         for kind, s, ln, pre in lex(rd(f)):
             if kind != 's' or (only_l and not re.search(r'I18N\.L\($', pre)):
                 continue

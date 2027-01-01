@@ -869,12 +869,189 @@ const ART = (function () {
   const QR_PATH = 'M0 0h7v1h-7zM8 0h1v1h-1zM11 0h1v1h-1zM13 0h1v1h-1zM17 0h4v1h-4zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM16 1h2v1h-2zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM12 2h4v1h-4zM19 2h2v1h-2zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM13 3h2v1h-2zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM15 4h5v1h-5zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM16 5h1v1h-1zM18 5h3v1h-3zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM10 7h2v1h-2zM15 7h1v1h-1zM17 7h2v1h-2zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM9 8h1v1h-1zM11 8h2v1h-2zM14 8h1v1h-1zM17 8h2v1h-2zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h2v1h-2zM0 9h5v1h-5zM7 9h1v1h-1zM9 9h1v1h-1zM12 9h1v1h-1zM16 9h1v1h-1zM18 9h3v1h-3zM22 9h3v1h-3zM28 9h1v1h-1zM2 10h2v1h-2zM6 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM26 10h2v1h-2zM1 11h1v1h-1zM8 11h1v1h-1zM11 11h4v1h-4zM20 11h1v1h-1zM28 11h1v1h-1zM2 12h3v1h-3zM6 12h1v1h-1zM10 12h6v1h-6zM17 12h2v1h-2zM25 12h2v1h-2zM0 13h4v1h-4zM7 13h1v1h-1zM11 13h2v1h-2zM14 13h3v1h-3zM19 13h1v1h-1zM21 13h2v1h-2zM26 13h3v1h-3zM0 14h1v1h-1zM2 14h3v1h-3zM6 14h1v1h-1zM10 14h5v1h-5zM17 14h3v1h-3zM21 14h2v1h-2zM26 14h3v1h-3zM3 15h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM12 15h1v1h-1zM18 15h3v1h-3zM23 15h2v1h-2zM27 15h1v1h-1zM0 16h1v1h-1zM4 16h10v1h-10zM16 16h1v1h-1zM18 16h3v1h-3zM24 16h2v1h-2zM27 16h1v1h-1zM1 17h4v1h-4zM9 17h1v1h-1zM11 17h1v1h-1zM15 17h1v1h-1zM17 17h1v1h-1zM21 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM0 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h4v1h-4zM13 18h4v1h-4zM18 18h1v1h-1zM21 18h1v1h-1zM23 18h2v1h-2zM26 18h1v1h-1zM2 19h3v1h-3zM15 19h4v1h-4zM20 19h1v1h-1zM23 19h1v1h-1zM26 19h1v1h-1zM1 20h2v1h-2zM5 20h3v1h-3zM9 20h1v1h-1zM15 20h12v1h-12zM8 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM16 21h5v1h-5zM24 21h5v1h-5zM0 22h7v1h-7zM8 22h1v1h-1zM10 22h4v1h-4zM16 22h1v1h-1zM18 22h3v1h-3zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM12 23h3v1h-3zM18 23h3v1h-3zM24 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM11 24h2v1h-2zM17 24h2v1h-2zM20 24h5v1h-5zM26 24h3v1h-3zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h8v1h-8zM23 25h3v1h-3zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h2v1h-2zM12 26h2v1h-2zM16 26h4v1h-4zM21 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM15 27h2v1h-2zM19 27h3v1h-3zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h2v1h-2zM12 28h3v1h-3zM16 28h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1zM25 28h1v1h-1zM27 28h1v1h-1z';
   const qr = () => `<svg viewBox="-4 -4 37 37" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${I18N.L('QRコード')}"><rect x="-4" y="-4" width="37" height="37" fill="#fff"/><path d="${QR_PATH}" fill="#000" shape-rendering="crispEdges"/></svg>`;
 
+  // ---------- おもてなし茶会：動物のお客さま（200×200・胸から上） ----------
+  // mood: normal（ふだん）/ joy（よろこぶ）/ sad（しょんぼり）/ drink（お茶をいただく）/ doze（いねむり）
+  const INK = '#2b2622';
+  const ink = (d, w) => `<path d="${d}" stroke="${INK}" stroke-width="${w || 3.4}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // 着物の胸もと。えりは着る人の左側が上になる「右前」（見る側からは y の形）
+  function gKimono(c, dark, motif, lapel) {
+    const lp = lapel || dark;
+    const g = gLin([[0, dark], [.28, c], [.72, c], [1, dark]]);
+    return gDefs(g) + `<path d="M26,202 C28,170 50,154 78,147 L122,147 C150,154 172,170 174,202 Z" fill="${g.url}"/>`
+      + (motif || [[46, 184], [60, 168], [150, 170], [160, 190], [134, 186]].map(([x, y]) => ume(x, y, 4.4, '#ffffffb0', '#ffffff')).join(''))
+      + `<path d="M74,148 L88,141 L112,172 L101,188 Z" fill="${lp}"/><path d="M90,141 L112,170" stroke="#fffaf0" stroke-width="5"/>`
+      + `<path d="M126,148 L112,141 L70,202 L90,202 Z" fill="${lp}"/><path d="M110,141 L97,160" stroke="#fffaf0" stroke-width="5"/>`;
+  }
+  function gEye(m, x, y, o) {
+    o = o || {};
+    const r = o.r || 7;
+    if (m === 'joy') return ink(`M${x - 9},${y + 3} Q${x},${y - 9} ${x + 9},${y + 3}`, 4.4);
+    if (m === 'drink') return ink(`M${x - 9},${y - 2} Q${x},${y + 7} ${x + 9},${y - 2}`, 4);
+    // ねむい：まぶたは外側が下がる（内側が下がると怒って見える）
+    if (m === 'sleepy') { const s = x < 100 ? 1 : -1; return `<path d="M${x - s * 11},${y + 3} Q${x},${y - 5} ${x + s * 11},${y - 2} Q${x + s * 4},${y + 12} ${x - s * 11},${y + 3} Z" fill="${INK}"/>` + ink(`M${x - s * 13},${y + 4} Q${x},${y - 6} ${x + s * 12},${y - 2}`, 3.6) + `<circle cx="${x + 1}" cy="${y + 2}" r="1.9" fill="#fff"/>`; }
+    return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r + 2}" fill="${o.col || INK}"/><circle cx="${x - 2.4}" cy="${y - 3.4}" r="2.8" fill="#fff"/><circle cx="${x + 2.6}" cy="${y + 3.4}" r="1.4" fill="#fff" opacity=".8"/>`;
+  }
+  const gTear = (x, y) => `<path d="M${x},${y} q-5,9 0,12 q5,-3 0,-12 Z" fill="#8cc8ea"/>`;
+  const gBrowSad = (x1, x2, y) => ink(`M${x1 - 9},${y + 3} L${x1 + 7},${y - 4} M${x2 + 9},${y + 3} L${x2 - 7},${y - 4}`, 3);
+  const gBlush = (x1, x2, y) => `<ellipse cx="${x1}" cy="${y}" rx="9" ry="5" fill="${BLUSH}" opacity=".8"/><ellipse cx="${x2}" cy="${y}" rx="9" ry="5" fill="${BLUSH}" opacity=".8"/>`;
+  // 口。（x, y）は鼻のすぐ下
+  function gMouth(m, x, y) {
+    if (m === 'joy') return `<path d="M${x - 12},${y + 3} Q${x},${y + 24} ${x + 12},${y + 3} Q${x},${y + 8} ${x - 12},${y + 3} Z" fill="#b8423f"/><ellipse cx="${x}" cy="${y + 12}" rx="5" ry="3" fill="#f08a8a"/>`;
+    if (m === 'sad') return ink(`M${x - 8},${y + 10} Q${x},${y + 3} ${x + 8},${y + 10}`, 3);
+    return ink(`M${x - 11},${y + 4} Q${x - 6},${y + 11} ${x},${y + 4} Q${x + 6},${y + 11} ${x + 11},${y + 4}`, 3);
+  }
+  const mirror = (b) => `<g transform="translate(200,0) scale(-1,1)">${b}</g>`;
+  const both = (b) => b + mirror(b);
+  const gPaw = (x, y, c, rot) => `<g transform="translate(${x},${y}) rotate(${rot || 0})"><ellipse rx="14" ry="12" fill="${c}" stroke="#0000001f" stroke-width="1.5"/><path d="M-5,5 L-5,10 M2,5 L2,10" stroke="#00000038" stroke-width="2" stroke-linecap="round"/></g>`;
+
+  const GUEST_ART = {
+    tanuki: { k: ['#4f7a52', '#35583a'], paw: '#8a6646', head: (m) => {
+      const g = gRad([[0, '#c39c72'], [.7, '#a67d56'], [1, '#8a6344']], .45, .35, .7);
+      return gDefs(g) + both(`<circle cx="52" cy="50" r="18" fill="#8a6344"/><circle cx="53" cy="52" r="10" fill="#4a3424"/>`)
+        + `<ellipse cx="100" cy="93" rx="59" ry="50" fill="${g.url}"/><path d="M90,46 Q100,40 110,46 L106,74 Q100,80 94,74 Z" fill="#d8b88f"/>`
+        + both('<ellipse cx="72" cy="95" rx="23" ry="17" fill="#4a3424" transform="rotate(-24 72 95)"/>')
+        + '<ellipse cx="100" cy="113" rx="25" ry="18" fill="#f3e4ca"/>'
+        + (m === 'joy' || m === 'drink' ? '' : both('<ellipse cx="74" cy="92" rx="11" ry="12.5" fill="#fffdf7"/>'))
+        + both(m === 'joy' || m === 'drink' ? `<g stroke="#fffdf7">${gEye(m, 74, 93).replace(INK, '#fffdf7')}</g>` : gEye(m, 74, 93, { r: 6 }))
+        + `<ellipse cx="100" cy="103" rx="8" ry="5.6" fill="${INK}"/><ellipse cx="97" cy="101.4" rx="2.4" ry="1.3" fill="#fff" opacity=".7"/>` + gMouth(m, 100, 106) + gBlush(50, 150, 113)
+        + '<g transform="rotate(-14 104 40)"><path d="M100,48 C78,38 82,14 112,8 C124,30 116,46 100,48 Z" fill="#6fa04a"/><path d="M100,48 C102,34 106,22 112,10" stroke="#3f6a2a" stroke-width="2" fill="none"/></g>';
+    } },
+    neko: { k: ['#c8506a', '#96364c'], paw: '#fffaf2', head: (m) => {
+      const clip = `gc${++gidN}`;
+      return '<path d="M50,78 L44,26 L90,50 Z" fill="#e59a4b"/><path d="M56,66 L52,40 L76,52 Z" fill="#f6b9b4"/><path d="M150,78 L156,26 L110,50 Z" fill="#3a3330"/><path d="M144,66 L148,40 L124,52 Z" fill="#f6b9b4"/>'
+        + `<defs><clipPath id="${clip}"><ellipse cx="100" cy="94" rx="59" ry="49"/></clipPath></defs><ellipse cx="100" cy="94" rx="59" ry="49" fill="#fffaf2"/>`
+        + `<g clip-path="url(#${clip})"><path d="M30,30 L96,30 C98,58 84,76 62,80 C50,82 40,80 30,86 Z" fill="#e59a4b"/><path d="M170,30 L116,30 C114,54 124,72 144,78 C156,80 164,78 172,84 Z" fill="#3a3330"/></g>`
+        + '<ellipse cx="100" cy="94" rx="59" ry="49" fill="none" stroke="#d9cbb4" stroke-width="1.6"/>'
+        + both(gEye(m, 74, 97)) + '<path d="M94,106 L106,106 L100,112 Z" fill="#e87f86"/>' + gMouth(m, 100, 110) + gBlush(54, 146, 114)
+        + both('<path d="M48,104 L20,98 M48,111 L18,112 M49,118 L22,125" stroke="#b9a98e" stroke-width="2" stroke-linecap="round"/>')
+        + '<path d="M70,141 Q100,156 130,141" stroke="#d23b2e" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="100" cy="153" r="8" fill="#f2c84b" stroke="#b98a1e" stroke-width="1.5"/><path d="M93,154 L107,154 M100,156 L100,160" stroke="#8a6414" stroke-width="1.8"/>';
+    } },
+    usagi: { k: ['#7d8fd1', '#5566a8'], paw: '#fff6f3', head: (m) => {
+      const ear = (x, rot) => `<g transform="rotate(${rot} ${x} 62)"><ellipse cx="${x}" cy="30" rx="14" ry="40" fill="#fff8f5" stroke="#e4d2cc" stroke-width="1.6"/><ellipse cx="${x}" cy="32" rx="7" ry="29" fill="#f6bdbd"/></g>`;
+      return ear(74, -10) + ear(126, m === 'sad' ? 58 : 14)
+        + '<ellipse cx="100" cy="99" rx="54" ry="46" fill="#fff8f5" stroke="#e4d2cc" stroke-width="1.6"/>' + gBlush(60, 140, 114)
+        + both(gEye(m, 77, 99, { col: '#7a2f35' })) + '<path d="M94,107 Q100,104 106,107 Q104,113 100,113 Q96,113 94,107 Z" fill="#e87f86"/>'
+        + (m === 'joy' ? '' : '<path d="M95,119 L105,119 L104,128 L96,128 Z" fill="#fff" stroke="#d9c8c2" stroke-width="1.2"/><path d="M100,119 L100,128" stroke="#d9c8c2" stroke-width="1.2"/>') + gMouth(m, 100, 111);
+    } },
+    kuma: { k: ['#b5763a', '#875325'], paw: '#6a4a33', head: (m) => {
+      const g = gRad([[0, '#9a7152'], [.75, '#7a5740'], [1, '#62442f']], .45, .35, .7);
+      const mm = m === 'normal' ? 'sleepy' : m;
+      return gDefs(g) + both('<circle cx="50" cy="56" r="19" fill="#6a4a33"/><circle cx="52" cy="58" r="11" fill="#b48f6e"/>')
+        + `<ellipse cx="100" cy="96" rx="62" ry="51" fill="${g.url}"/><ellipse cx="100" cy="115" rx="27" ry="19" fill="#ecd8b6"/>`
+        + both(gEye(mm, 73, 94)) + `<ellipse cx="100" cy="105" rx="9.5" ry="6.6" fill="${INK}"/><ellipse cx="96.5" cy="103" rx="2.8" ry="1.5" fill="#fff" opacity=".7"/>` + gMouth(mm, 100, 109) + gBlush(50, 150, 114)
+        + '<path d="M52,62 C60,24 112,6 158,42 C166,50 168,62 166,74 C150,58 142,56 148,62 C118,48 82,50 52,62 Z" fill="#5f86b0"/><path d="M50,64 C80,50 120,50 150,64 L148,54 C118,40 82,40 53,54 Z" fill="#fffaf0"/><circle cx="166" cy="80" r="10" fill="#fffaf0" stroke="#d9d0bd" stroke-width="1.4"/>'
+        + (mm === 'sleepy' ? '<g fill="#8a7a5c" font-family="sans-serif" font-weight="bold"><text x="164" y="36" font-size="20">z</text><text x="180" y="20" font-size="14">z</text></g>' : '');
+    } },
+    kaeru: { k: ['#4a90a8', '#306b80'], paw: '#86bd5e', head: (m) => {
+      const g = gRad([[0, '#a6d478'], [.7, '#7cb457'], [1, '#5f9a3f']], .45, .3, .75);
+      const ey = (x) => (m === 'joy' || m === 'drink') ? gEye(m, x, 56) : `<circle cx="${x}" cy="55" r="15" fill="#fffef6"/><ellipse cx="${x}" cy="56" rx="8.4" ry="9.6" fill="${INK}"/><circle cx="${x - 3}" cy="52" r="3" fill="#fff"/>`;
+      return gDefs(g) + both('<circle cx="61" cy="55" r="23" fill="#7cb457"/>')
+        + `<ellipse cx="100" cy="102" rx="66" ry="45" fill="${g.url}"/><path d="M47,122 Q100,160 153,122 Q140,146 100,146 Q60,146 47,122 Z" fill="#dff0bd"/>`
+        + ey(61) + ey(139) + '<circle cx="93" cy="92" r="2.2" fill="#3f6a2a"/><circle cx="107" cy="92" r="2.2" fill="#3f6a2a"/>' + gBlush(54, 146, 104)
+        + (m === 'joy' ? '<path d="M58,106 Q100,154 142,106 Q100,118 58,106 Z" fill="#b8423f"/><path d="M80,128 Q100,118 120,128 Q100,142 80,128 Z" fill="#f08a8a"/>' : m === 'sad' ? ink('M70,122 Q100,106 130,122', 3.6) : ink('M58,110 Q100,136 142,110', 3.6))
+        + '<path d="M100,60 C82,54 84,34 100,26 C118,32 120,52 100,60 Z" fill="#4e8a3a"/><path d="M100,60 L100,30 M100,48 L91,41 M100,44 L109,38" stroke="#a6d478" stroke-width="1.8" fill="none"/>';
+    } },
+    kitsune: { k: ['#7a4a8a', '#553063'], paw: '#e8963e', head: (m) => {
+      const g = gRad([[0, '#f6b25e'], [.7, '#e8963e'], [1, '#cc7828']], .5, .3, .75);
+      const ey = m === 'normal' ? `<path d="M58,98 Q72,82 90,94 Q76,106 58,98 Z" fill="${INK}"/><circle cx="73" cy="92.5" r="2.4" fill="#fff"/><path d="M54,98 Q70,80 92,93" stroke="#c0392b" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : gEye(m, 74, 95);
+      return gDefs(g) + both('<path d="M44,84 L36,14 L92,54 Z" fill="#e8963e"/><path d="M36,14 L40,44 L60,30 Z" fill="#4a3020"/><path d="M52,70 L48,42 L74,56 Z" fill="#fbe2c8"/>')
+        + `<path d="M100,148 C74,144 38,122 41,88 C44,60 70,46 100,46 C130,46 156,60 159,88 C162,122 126,144 100,148 Z" fill="${g.url}"/>`
+        + '<path d="M100,148 C72,143 42,124 41,96 C62,94 86,104 100,120 C114,104 138,94 159,96 C158,124 128,143 100,148 Z" fill="#fff7ea" stroke="#ecd3ae" stroke-width="1.6"/>'
+        + both(ey) + `<ellipse cx="100" cy="117" rx="6.4" ry="4.6" fill="${INK}"/>` + gMouth(m, 100, 119) + gBlush(56, 144, 114)
+        + '<path d="M100,52 C92,60 92,70 100,76 C108,70 108,60 100,52 Z" fill="#d0402e"/><circle cx="86" cy="66" r="3" fill="#d0402e"/><circle cx="114" cy="66" r="3" fill="#d0402e"/>';
+    } },
+    fukurou: { k: ['#3f5a7a', '#2a3f58'], paw: '#8a6a48', head: (m) => {
+      const g = gRad([[0, '#a98560'], [.75, '#8a6a48'], [1, '#6b4f34']], .45, .3, .75);
+      const ey = (x) => (m === 'joy' || m === 'drink') ? gEye(m, x, 92) : `<circle cx="${x}" cy="92" r="18" fill="#f3bd3a" stroke="#b98a1e" stroke-width="1.6"/><circle cx="${x}" cy="92" r="11" fill="${INK}"/><circle cx="${x - 4}" cy="88" r="3.6" fill="#fff"/><circle cx="${x + 4}" cy="97" r="1.8" fill="#fff" opacity=".8"/>`;
+      return gDefs(g) + both('<path d="M46,66 L40,20 L88,48 Z" fill="#6b4f34"/>')
+        + `<ellipse cx="100" cy="95" rx="61" ry="54" fill="${g.url}"/>`
+        + both('<circle cx="73" cy="93" r="31" fill="#f4e8cf"/>' + [0, 36, 72, 108, 144, 180, 216, 252, 288, 324].map((a) => `<path d="M73,65 L73,70" stroke="#d2b98e" stroke-width="2" stroke-linecap="round" transform="rotate(${a} 73 93)"/>`).join(''))
+        + ey(73) + ey(127) + '<path d="M100,98 L110,110 L100,126 L90,110 Z" fill="#e0922f"/><path d="M90,110 L110,110" stroke="#a8641a" stroke-width="1.6"/><path d="M84,52 Q100,66 116,52 Q108,70 100,72 Q92,70 84,52 Z" fill="#6b4f34"/>' + gBlush(52, 148, 126);
+    } },
+    tsuru: { k: ['#fdf8ec', '#e2d5ba', '#c9402f'], paw: '#fffdf8', motif: [[44, 186], [62, 170], [150, 172], [162, 192]].map(([x, y]) => `<path d="M${x - 7},${y} q7,-9 14,0 q-7,4 -14,0 Z" fill="#d23b2e" opacity=".55"/>`).join(''), head: (m) => {
+      const ey = (x) => gEye(m, x, 78, { r: 6 }) + (m === 'joy' || m === 'drink' ? '' : ink(x < 100 ? `M${x - 7},72 L${x - 13},67 M${x - 8},77 L${x - 15},75` : `M${x + 7},72 L${x + 13},67 M${x + 8},77 L${x + 15},75`, 2.4));
+      return '<path d="M80,96 L120,96 C118,120 122,138 130,152 L70,152 C78,138 82,120 80,96 Z" fill="#2f2a2c"/>'
+        + '<ellipse cx="100" cy="76" rx="43" ry="38" fill="#fffdf8" stroke="#ded6c8" stroke-width="1.6"/><path d="M68,52 C74,32 126,32 132,52 C118,62 82,62 68,52 Z" fill="#d23b2e"/><path d="M80,45 Q100,37 120,45" stroke="#f08a7a" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+        + ey(80) + ey(120) + gBlush(70, 130, 92)
+        + (m === 'joy' ? '<path d="M88,88 L112,88 L104,112 L100,106 L96,112 Z" fill="#c9a95e"/><path d="M92,92 L108,92 L100,108 Z" fill="#b8423f"/>' : '<path d="M88,88 Q100,84 112,88 L101,124 L99,124 Z" fill="#c9a95e"/><path d="M100,90 L100,122" stroke="#8a6f34" stroke-width="1.6"/>');
+    } },
+  };
+  function guest(id, mood) {
+    const a = GUEST_ART[id], m = mood || 'normal';
+    let s = gKimono(a.k[0], a.k[1], a.motif, a.k[2]) + `<g${m === 'drink' ? ' transform="rotate(4 100 150) translate(0,4)"' : ''}>${a.head(m === 'doze' ? 'drink' : m)}</g>`;
+    if (m === 'sad') s += gBrowSad(72, 128, 74) + gTear(54, 104) + gTear(146, 104);
+    // 客は正面をよけて（時計回りに回して）飲む。向かい合う亭主からは、正面の花が右に見える
+    if (m === 'drink') s += at(100, 152, 1.25, bowlBody('normal', 'usucha', 'right')) + gPaw(62, 152, a.paw, 20) + gPaw(138, 152, a.paw, -20);
+    else if (m === 'joy') s += gPaw(30, 150, a.paw, -30) + gPaw(170, 150, a.paw, 30);
+    else s += gPaw(84, 192, a.paw) + gPaw(116, 192, a.paw);
+    return svg(s, '0 -14 200 220');
+  }
+  // ねこの手（点てている茶碗に、横から出てくる）
+  const catPaw = () => svg('<path d="M200,26 L70,22 Q20,22 18,50 Q20,78 70,78 L200,74 Z" fill="#fffaf2" stroke="#d9cbb4" stroke-width="2"/><path d="M200,26 L140,24 Q150,50 138,76 L200,74 Z" fill="#e59a4b"/><ellipse cx="46" cy="50" rx="13" ry="11" fill="#f2a5a5"/><circle cx="30" cy="34" r="6" fill="#f2a5a5"/><circle cx="24" cy="50" r="6" fill="#f2a5a5"/><circle cx="30" cy="66" r="6" fill="#f2a5a5"/>', '0 0 200 100');
+
+  // ---------- おもてなし茶会：お茶を点てる場面（300×300） ----------
+  const ckMat = () => {
+    const g = gLin([[0, '#e3d7a4'], [1, '#cdbd82']], 0, 0, 0, 1);
+    return gDefs(g) + `<rect width="300" height="300" fill="${g.url}"/>` + [...Array(30)].map((_, i) => `<line x1="0" x2="300" y1="${4 + i * 10}" y2="${4 + i * 10}" stroke="#a8965a" stroke-width=".8" opacity=".28"/>`).join('')
+      + '<rect width="300" height="20" fill="#2f4a38"/>' + [...Array(13)].map((_, i) => `<path d="M${12 + i * 24},4 l7,6 l-7,6 l-7,-6 Z" fill="#c9b06a" opacity=".55"/>`).join('');
+  };
+  // ① 抹茶をすくう：ふたを開けた棗（左）と茶碗（右）。茶杓と抹茶の山は chakai.js が動かす
+  function ckScoop() {
+    const body = gLin([[0, '#3a3430'], [.18, '#151212'], [.4, '#2a2522'], [.7, '#0b0a0a'], [1, '#1c1917']]);
+    const inn = gRad([[0, '#151210'], [1, '#3a322d']], .5, .7, .7);
+    const tea = gRad([[0, '#a9cf52'], [.6, '#86b336'], [1, '#658f24']], .42, .2, .9);
+    const bw = gLin([[0, '#4a413c'], [.2, '#211d1b'], [.55, '#3a332f'], [1, '#131110']]);
+    return svg(gDefs(body, inn, tea, bw) + ckMat()
+      + shade(84, 236, 74, 11, .34) + shade(216, 246, 86, 12, .34)
+      // 棗のふた
+      + `<g transform="translate(36,268)">${shade(0, 12, 40, 6, .3)}<path d="M-34,8 C-34,-14 -18,-22 0,-22 C18,-22 34,-14 34,8 C20,14 -20,14 -34,8 Z" fill="${body.url}"/>${gloss('M-20,-8 Q-10,-16 4,-16', 3, .3)}</g>`
+      // 棗（身）
+      + `<g transform="translate(-9,0)"><path d="M30,152 L32,196 C34,222 58,234 84,234 C110,234 134,222 136,196 L138,152 Z" fill="${body.url}"/><ellipse cx="84" cy="152" rx="54" ry="17" fill="${inn.url}"/>`
+      + `<g id="sc-mound"><path d="M36,153 C52,146 66,112 84,110 C102,112 116,146 132,153 C120,166 48,166 36,153 Z" fill="${tea.url}"/><path d="M62,138 Q70,120 82,116" stroke="#d6ec9a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></g>`
+      + `<path d="M30,152 A54,17 0 0 0 138,152" stroke="#57504a" stroke-width="3" fill="none"/>${gloss('M44,176 L47,206', 5, .22)}</g>`
+      // 茶碗
+      + `<g transform="translate(15,11) scale(.94)"><path d="M138,160 L294,160 C292,214 264,238 236,241 L196,241 C168,238 140,214 138,160 Z" fill="${bw.url}"/><rect x="194" y="238" width="44" height="9" rx="4" fill="#131110"/>`
+      + `<ellipse cx="216" cy="160" rx="78" ry="25" fill="#17130f"/><ellipse cx="216" cy="165" rx="68" ry="18" fill="#2a2420"/>`
+      + `<g id="sc-pile" transform="translate(216,172) scale(0)"><path d="M-44,2 C-28,-2 -14,-26 0,-26 C14,-26 28,-2 44,2 C32,12 -32,12 -44,2 Z" fill="${tea.url}"/></g>`
+      + `<path d="M138,160 A78,25 0 0 0 294,160" stroke="#5a504a" stroke-width="3.4" fill="none"/>${gloss('M152,182 C156,204 168,218 182,226', 6, .16)}${ume(216, 206, 10, '#f7d6dc', '#e0603e')}${ume(240, 198, 6, '#f7d6dc', '#e0603e')}${ume(196, 216, 5, '#f7d6dc', '#e0603e')}</g>`
+      + `<g id="sc-dust"></g><g id="sc-spoon" style="transform:translate(66px,40px)"><g transform="scale(1.55)">${TOOL.chashaku()}</g><g id="sc-heap" opacity="0"><path d="M10,112 C14,98 26,94 36,100 C42,106 40,114 30,118 C20,122 10,120 10,112 Z" fill="${tea.url}"/></g></g>`, '0 0 300 300');
+  }
+  // ② お湯をそそぐ：中が見える茶碗。水面の高さは「底から 0.75 × ml」（70ml で深さの4割くらい）
+  const CK_Y = (ml) => 240 - ml * .75;
+  function ckPour(winter) {
+    const cl = `ckc${++gidN}`, bw = gLin([[0, '#4a413c'], [.2, '#211d1b'], [.6, '#332c28'], [1, '#131110']]);
+    const tea = gLin([[0, '#a5c95a'], [1, '#6f9630']], 0, 0, 0, 1), cav = gLin([[0, '#efe6d2'], [1, '#d9cbae']], 0, 0, 0, 1);
+    const band = (a, b) => `<rect x="78" y="${CK_Y(b)}" width="164" height="${(b - a) * .75}" fill="#f6c84b"`;
+    return svg(gDefs(bw, tea, cav) + ckMat()
+      + place(winter ? TOOL.kama() : TOOL.furo(), 52, 92, 1.06) + `<g opacity=".8">${steam(44, 44, { anim: true })}${steam(58, 40, { anim: true })}</g>`
+      + shade(160, 266, 100, 12, .34)
+      + `<path d="M66,104 L254,104 C252,196 222,250 184,258 L136,258 C98,250 68,196 66,104 Z" fill="${bw.url}"/><rect x="134" y="254" width="52" height="12" rx="5" fill="#131110"/>`
+      + `<defs><clipPath id="${cl}"><path d="M78,110 L242,110 C240,188 214,240 160,240 C106,240 80,188 78,110 Z"/></clipPath></defs>`
+      + `<g clip-path="url(#${cl})"><rect x="70" y="104" width="180" height="140" fill="${cav.url}"/>`
+      + `<path id="po-powder" d="M112,240 C130,234 146,220 160,220 C174,220 190,234 208,240 Z" fill="#7fae33"/>`
+      + `<g id="po-water" style="transform:translateY(0px)"><path d="M60,240 q12,-5 25,0 t25,0 t25,0 t25,0 t25,0 t25,0 t25,0 t25,0 V400 H60 Z" fill="${tea.url}"/></g>`
+      + `${band(60, 80)} opacity=".26"/><line x1="78" x2="242" y1="${CK_Y(70)}" y2="${CK_Y(70)}" stroke="#e0603e" stroke-width="2.4" stroke-dasharray="7 5"/></g>`
+      + '<path d="M66,104 L254,104" stroke="#5a504a" stroke-width="5" stroke-linecap="round"/>'
+      + `<g transform="translate(262,${CK_Y(70)})"><path d="M-14,0 L-4,-6 L-4,6 Z" fill="#e0603e"/><text x="0" y="5" font-size="14" fill="#8a3a22" font-family="sans-serif" font-weight="bold">70</text></g>`
+      + '<path id="po-stream" d="M146,54 L146,240" stroke="#a9d6e2" stroke-width="0" fill="none" stroke-linecap="round" opacity=".9"/>'
+      + `<g id="po-ladle" style="transform-origin:160px 40px;transform:rotate(0deg)"><g transform="translate(278.5,-4) scale(-1.5,1.5)">${TOOL.hishaku()}</g></g>`, '0 0 300 300');
+  }
+  // ③④ 上から見た茶碗（300×300）。まん中の丸（半径108）に chakai.js が泡を描く。正面の花は上（向きは回して変える）
+  function ckBowl() {
+    const out = gRad([[0, '#2a2522'], [.8, '#2f2926'], [.9, '#4d443f'], [1, '#1a1715']]), wall = gRad([[0, '#15110f'], [.86, '#241f1c'], [1, '#3b332f']]);
+    return svg(gDefs(out, wall) + `<circle cx="150" cy="150" r="147" fill="${out.url}"/><circle cx="150" cy="150" r="121" fill="${wall.url}"/><circle cx="150" cy="150" r="121" fill="none" stroke="#6a5f58" stroke-width="3"/>`
+      + [...Array(40)].map((_, i) => { const a = i * 2.399, r = 127 + (i * 7) % 17; return `<circle cx="${n1(150 + Math.cos(a) * r)}" cy="${n1(150 + Math.sin(a) * r)}" r="${1 + i % 3 * .6}" fill="#000" opacity=".25"/>`; }).join('')
+      + `<path d="M34,206 A128,128 0 0 1 22,150" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".14"/>`
+      + `<path d="M104,24 C124,10 176,10 198,26" stroke="#7a5a40" stroke-width="3" fill="none" stroke-linecap="round"/>${ume(150, 15, 10.5, '#f9dbe0', '#e0603e')}${ume(122, 20, 7, '#f9dbe0', '#e0603e')}${ume(178, 20, 7, '#f9dbe0', '#e0603e')}`, '0 0 300 300');
+  }
+
   return {
     qr,
     // 図鑑・名前当てのアイコン。小さな道具（蓋置・香合）は少し大きく見せる
     icon: (id, sch) => (TOOL[id] ? svg(place(TOOL[id]({ chasen: school({ school: sch }).chasenKey }), 50, 50, ICON_ZOOM[id] || 1)) : ''),
     step: (p, sch, anim) => (STEP[p] ? svg(STEP[p]({ school: sch, anim: !!anim })) : ''),
     viewPic: (k) => svg(VIEW_PIC[k]()),
+    guest, catPaw, ckScoop, ckPour, ckBowl, ckY: CK_Y,
     opt, room, quiz, menu, life, walkBoard, walkCell, walkFoot, walkGoal, walkNpc, walkHost,
     setGender: (g) => { MALE = g === 'm'; },
     mascot: (expr) => svg(mascot(expr)),

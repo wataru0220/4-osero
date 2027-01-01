@@ -1,10 +1,10 @@
 // ===== 茶の湯みち Service Worker =====
-// SW_VERSION: 2026-10-20a
+// SW_VERSION: 2027-01-01a
 // PWA「アプリにする（ホーム画面に追加）」を可能にし、オフラインでも遊べるようにする。
 // 方針：ネット優先（常に最新を取得）＋失敗時はキャッシュへ退避。
 // 訳（i18n/<言語>.js）は言語が多いので先に全部は取らず、開いた言語だけを取ったときにキャッシュする。
-const CACHE = 'sado-v10';
-const SHELL = ['./', './index.html', './i18n.js', './data.js', './art.js', './ruby.js', './bgm.js', './app.js', './manifest.json',
+const CACHE = 'sado-v11';
+const SHELL = ['./', './index.html', './i18n.js', './data.js', './art.js', './ruby.js', './bgm.js', './chakai.js', './app.js', './manifest.json',
                './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
