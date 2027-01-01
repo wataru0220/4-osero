@@ -1,4 +1,4 @@
-// ===== 栗駒間取り帳：AIに相談（話し言葉で図面を直す） =====
+// ===== マドリックス：AIに相談（話し言葉で図面を直す） =====
 // AIは「どう直すか」を決まった形（ops）で返すだけ。図面を変えるのはこのファイルの OPS で、形や寸法を確かめてから行う。
 // AIの呼び口は claude.ai のページの中だけで使える claude.use('sample')。使うのは、そのページを開いている人のClaudeの枠。
 (function (root) {
@@ -241,7 +241,7 @@ as で付けた仮の名前は、同じ ops の中で後から id の代わり�
     if (aiState !== 'ok') l.append(offline()); $('#cs').hidden = !busy; $('#cg').hidden = !!busy; $('#ct').disabled = $('#cg').disabled = aiState !== 'ok'; chip(); scroll();
   }
   function offline() {
-    if (aiState === 'wait') return el('p', 'of', 'AIにつないでいます…'); const d = el('div', 'of'); if (root.claude) d.append(el('p', '', 'この画面ではAIの相談を使えません。Claudeにログインした状態で、このページを開き直してください。')); else { d.append(el('p', '', 'AIの相談は、claude.ai に置いた「栗駒間取り帳」で使えます。お使いのClaudeアカウントの枠で動くためです。図面は「メニュー → ファイルに保存」で書き出し、向こうの「ファイルを開く」で移せます。')); if (AI_URL) { const a = el('a', 'pri', '相談できるページを開く'); a.href = AI_URL; a.target = '_blank'; a.rel = 'noopener'; d.append(a); } } return d;
+    if (aiState === 'wait') return el('p', 'of', 'AIにつないでいます…'); const d = el('div', 'of'); if (root.claude) d.append(el('p', '', 'この画面ではAIの相談を使えません。Claudeにログインした状態で、このページを開き直してください。')); else { d.append(el('p', '', 'AIの相談は、claude.ai に置いた「マドリックス」で使えます。お使いのClaudeアカウントの枠で動くためです。図面は「メニュー → ファイルに保存」で書き出し、向こうの「ファイルを開く」で移せます。')); if (AI_URL) { const a = el('a', 'pri', '相談できるページを開く'); a.href = AI_URL; a.target = '_blank'; a.rel = 'noopener'; d.append(a); } } return d;
   }
   function chip() { const c = $('#ca'); c.hidden = aiState !== 'ok'; c.textContent = ''; if (aim) { c.append(el('span', 'on', '「ここ」＝' + aim.n)); const b = el('button', '', '×'); b.setAttribute('aria-label', '指した所を取り消す'); b.onclick = () => { aim = null; chip(); A.draw(); }; c.append(b); } else { const b = el('button', 'pk', A.small.matches ? '図面で場所を指す' : ''); if (A.small.matches) { b.onclick = () => peek(true); c.append(b); } else c.append(el('span', '', '図面をクリックすると「ここ」を指せます')); } }
   const undo = () => { if (A.undo()) { marks = []; log.push({ r: 'a', s: 'ひとつ前の図面に戻しました。ほかの案も試してみましょう。', done: [], c: ['別の案を出してほしい'] }); save(); render(); } };

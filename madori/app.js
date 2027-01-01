@@ -1,4 +1,4 @@
-// ===== 栗駒間取り帳：画面と操作 =====
+// ===== マドリックス：画面と操作 =====
 (function () {
   'use strict';
   const C = CORE, PL = PLAN, LIST = PARTS.LIST, $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -483,7 +483,7 @@ $('#edit').innerHTML = ib('id="undo"', 'undo', '戻す', '元に戻す（Ctrl+Z�
   const names = L => Object.fromEntries(Object.entries(L).map(([a, b]) => [a, b.n]));
   const openP = () => $('#props').classList.add('open');
   function ui() {
-    $('#title').textContent = P.name; document.title = P.name + ' - 栗駒間取り帳'; $('#undo').disabled = !undo.length; $('#redo').disabled = !redo.length;
+    $('#title').textContent = P.name; document.title = P.name + ' - マドリックス'; $('#undo').disabled = !undo.length; $('#redo').disabled = !redo.length;
     document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === view)); document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', view === 'plan' && b.dataset.t === (tool === 'poly' ? 'room' : tool))); $('#bp').classList.toggle('on', pers);
     $('#floors').innerHTML = (P.reno && view !== 'cmp' ? `<span class="seg rs"><button data-side="before" class="${P.reno.now === 'before' ? 'on' : ''}">リフォーム前</button><button data-side="after" class="${P.reno.now === 'after' ? 'on' : ''}">リフォーム後</button></span>` : '') + (view === 'plan' && tool !== 'roof' ? P.floors.map((_, i) => `<button data-f="${i}" class="${i === k ? 'on' : ''}">${i + 1}階</button>`).join('') + (P.floors.length < 3 ? '<button data-f="add" title="上の階を足す">＋階</button>' : '') + (U() ? `<span class="seg"><button data-f="under" title="取り込んだ元の図面の設定">元の図面</button><button data-f="hide">${U().hide ? '出す' : '隠す'}</button><button data-f="off" title="取り込んだ元の図面を消す">消す</button></span>` : '') : '');
     const o = cur(), el = $('#props'); gridUi(); let h = '<button class="closeP" data-a="close">閉じる</button>'; if (!sel) el.classList.toggle('open', side && small.matches);

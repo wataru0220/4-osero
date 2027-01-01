@@ -1,4 +1,4 @@
-// ===== 栗駒間取り帳：写真・PDFの図面をAIが読み、編集できる図面に描き直す =====
+// ===== マドリックス：写真・PDFの図面をAIが読み、編集できる図面に描き直す =====
 // AIは「壁の線の位置」「書いてある寸法」「部屋がどの線に囲まれるか」を返すだけ。mmの計算・部屋の形・建具の取り付けはこのファイルで行う。
 // 位置は画像の左上を0、右下を1000とした目盛り。x[]＝縦の壁の線、y[]＝横の壁の線（AIの答えた部屋の四角の辺をまとめて作る）
 (function (root) {
@@ -188,7 +188,7 @@ ${prev ? '1枚目は、前回の読み取り結果を元の図面に重ねたも
     const c = J.c, q = deg !== 180, o = canvas(q ? c.height : c.width, q ? c.width : c.height), g = o.getContext('2d'); g.translate(o.width / 2, o.height / 2); g.rotate(deg * Math.PI / 180); g.drawImage(c, -c.width / 2, -c.height / 2);
     J.t = J.t.map(t => [...(deg === 90 ? [1000 - t[1], t[0]] : deg === 180 ? [1000 - t[0], 1000 - t[1]] : [t[1], 1000 - t[0]]), t[2]]); keep(J, o);
   }
-  function need() { A.show(`<h3>AIでの描き直し</h3><p>${root.claude ? 'この画面ではAIを使えません。Claudeにログインした状態で、このページを開き直してください。' : '写真をAIで読んで描き直す機能は、claude.ai に置いた「栗駒間取り帳」で使えます。お使いのClaudeアカウントの枠で動くためです。'}</p><div class="row">${root.claude ? '' : `<button class="pri" id="rG">使えるページを開く</button>`}<button id="rB">範囲の画面に戻る</button></div>`, () => { if ($('#rG')) $('#rG').onclick = () => root.open(root.CHAT.url, '_blank', 'noopener'); $('#rB').onclick = () => job.back(); }); }
+  function need() { A.show(`<h3>AIでの描き直し</h3><p>${root.claude ? 'この画面ではAIを使えません。Claudeにログインした状態で、このページを開き直してください。' : '写真をAIで読んで描き直す機能は、claude.ai に置いた「マドリックス」で使えます。お使いのClaudeアカウントの枠で動くためです。'}</p><div class="row">${root.claude ? '' : `<button class="pri" id="rG">使えるページを開く</button>`}<button id="rB">範囲の画面に戻る</button></div>`, () => { if ($('#rG')) $('#rG').onclick = () => root.open(root.CHAT.url, '_blank', 'noopener'); $('#rB').onclick = () => job.back(); }); }
   const calc = J => { J.s = R.solve(J.d, J.c.width, J.c.height, A.P.module, J.fix, J.mm); J.b = R.build(J.d, J.s, A.P); J.w = [...new Set(J.s.warn.concat(J.b.warn))]; };
   // 元の図面に、読み取った部屋・建具・寸法を重ねる
   function overlay(J, W, z0) {
