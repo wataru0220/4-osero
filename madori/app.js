@@ -51,7 +51,7 @@
   // 変更を確定（元に戻せるようにする）
   function commit() { STYLE.fresh(P, snap0); const s = JSON.stringify(P); if (s !== snap0) { undo.push(snap0); if (undo.length > 120) undo.shift(); redo.length = 0; snap0 = s; saveSoon(); } refresh(); }
   function refresh() { derive(); RT = null; dirty3d = true; if (sel && !cur()) sel = null; if (grp.length) grp = grp.filter(g => gObj(g)); if (tool === 'range') palette(); draw(); ui(); wake(); }
-  function step(a, b) { settle(); if (!a.length) return; b.push(snap0); snap0 = a.pop(); P = JSON.parse(snap0); k = Math.min(k, P.floors.length - 1); poly = []; loadUnder(); saveSoon(); refresh(); }
+  function step(a, b) { settle(); if (a === undo && poly.length) { poly.pop(); hover = null; draw(); return hintUi(); } if (!a.length) return; b.push(snap0); snap0 = a.pop(); P = JSON.parse(snap0); k = Math.min(k, P.floors.length - 1); poly = []; loadUnder(); saveSoon(); refresh(); }
   function load(p) { P = p; k = 0; sel = null; undo = []; redo = []; poly = []; drag = null; snap0 = JSON.stringify(P); fitted = false; camSet = false; art.clear(); loadUnder().then(() => { if (!F().rooms.length && U()) fit(); }); refresh(); fit(); if (window.CHAT) CHAT.loaded(); db.set('last', P.id).catch(() => { }); }
   // ---- 下図（取り込んだ図面） ---- 階ごとに floors[].under={id,x,y,w,op}。中身は端末の保存領域 img:<id>
   const art = new Map(), U = () => F().under, allF = p => p.floors.concat(p.reno ? p.reno.other.floors : []), uIds = p => [...new Set(allF(p).filter(f => f.under).map(f => f.under.id))];
@@ -102,8 +102,8 @@
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.setTransform(q, 0, 0, q, 0, 0);
     const g = PL.canvas(cx, cam.s, cam.x, cam.y, 1, 9);
     const grid = gg => {
-      // 太い線＝基準寸法（自由入力のときは5マスごと）。細かすぎて見えないときは太い線だけにする
-      const x0 = -cam.x / cam.s, y0 = -cam.y / cam.s, x1 = x0 + r.width / cam.s, y1 = y0 + r.height / cam.s, f = step_(), b = P.grid ? f * 5 : P.module, one = !P.grid && !P.snap || f * cam.s < 7, d = one ? b : f, n = Math.round(b / d); if (d * cam.s < 5) return;
+      // 太い線＝基準寸法（自由入力のときは5マスごと）。細かすぎて見えないときは太い線だけにする（151.5㎜は、見える細かさの303・455㎜の線にする）
+      const x0 = -cam.x / cam.s, y0 = -cam.y / cam.s, x1 = x0 + r.width / cam.s, y1 = y0 + r.height / cam.s, f0 = step_(), f = P.snap === 6 && !P.grid ? f0 * ([1, 2, 3].find(m => f0 * m * cam.s >= 5) || 3) : f0, b = P.grid ? f * 5 : P.module, one = !P.grid && !P.snap || f * cam.s < (P.snap === 6 ? 5 : 7), d = one ? b : f, n = Math.round(b / d); if (d * cam.s < 5) return;
       const st = i => i % n ? { w: 1, stroke: '#8fa6b8', al: .17 } : { w: 1, stroke: '#6f8ba3', al: .32 };
       for (let i = Math.floor(x0 / d); i * d < x1; i++) gg.line(i * d, y0, i * d, y1, st(i)); for (let i = Math.floor(y0 / d); i * d < y1; i++) gg.line(x0, i * d, x1, i * d, st(i));
     };
@@ -112,7 +112,7 @@
     overlay(g); if (talk) talk.paint(g); PL.compass(g, (r.width - 34 - (talk ? room_(r)[1] : 0) - cam.x) / cam.s, (r.height - 104 - cam.y) / cam.s, 17 / cam.s, P.north);
   }
   // マス目の切り替え
-  const gridUi = () => { const e = $('#grid'), M = P.module, on = P.grid ? 'c' : String(P.snap); e.hidden = view !== 'plan' || tool === 'roof'; e.innerHTML = `<span>マス目</span><select aria-label="マス目の大きさ">${[1, 2, 3].concat(P.snap === 4 ? [4] : []).map(d => `<option value="${d}">${Math.floor(M / d)}㎜</option>`).join('')}${P.grid ? `<option value="c">${P.grid}㎜</option>` : ''}<option value="in">フリー入力…</option><option value="0">マス目に合わせない</option></select>`; e.lastChild.value = on; };
+  const gridUi = () => { const e = $('#grid'), M = P.module, on = P.grid ? 'c' : String(P.snap); e.hidden = view !== 'plan' || tool === 'roof'; e.innerHTML = `<span>マス目</span><select aria-label="マス目の大きさ">${[1, 2, 3].concat(P.snap === 4 ? [4] : [], 6).map(d => `<option value="${d}">${d === 6 ? Math.floor(M / 3) / 2 : Math.floor(M / d)}㎜</option>`).join('')}${P.grid ? `<option value="c">${P.grid}㎜</option>` : ''}<option value="in">フリー入力…</option><option value="0">マス目に合わせない</option></select>`; e.lastChild.value = on; };
   $('#grid').addEventListener('change', e => {
     const v = e.target.value; e.target.blur(); settle(); if (v === 'c') return; if (v !== 'in') { P.grid = 0; P.snap = +v; hover = null; return commit(); }
     gridUi(); ask('マス目の大きさ（㎜）', P.grid || Math.floor(step_()), s => { const q = parseFloat(s.normalize('NFKC').replace(/,/g, '')); if (!(q >= 10 && q <= 5000)) return toast('10〜5000の数字で入れてください'); P.grid = Math.round(q * 10) / 10; hover = null; commit(); });
@@ -144,7 +144,7 @@
     if (drag && drag.k === 'open') { const d = drag, w = d.b.wall, l = Math.min(d.a, d.z), h = Math.max(d.a, d.z), at = s => [w.x1 + w.dx * s, w.y1 + w.dy * s]; if (h - l > 1) { g.poly(PL.wallQuad(w, l, h, w.T + 60), { fill: '#ffe100', stroke: '#8a7a00', w: 1 }); PL.dim(g, ...at(l), ...at(h), 330, '#7a6a00'); } else g.arc(...at(l), hs() * 1.2, 0, 6.2832, { fill: '#ffe100', stroke: '#8a7a00', w: 1.5 }); }
     if (drag && drag.k === 'dir') { const q = D.opens.find(q => q.o.id === drag.id); if (q && q.wall) PL.open(g, q, '#d0342c'); }
     if (drag && drag.line) { const l = drag.line; g.line(l[0], l[1], l[2], l[3], { stroke: SELC, w: tool === 'wall' ? 5 : 2 }); PL.dim(g, l[0], l[1], l[2], l[3], 200, SELC); }
-    if (poly.length) { const p = poly.concat(hover && hover.p ? [hover.p] : []); g.poly(p, { open: 1, stroke: SELC, w: 2.5 }); poly.forEach((q, i) => i ? g.arc(q[0], q[1], hs() * .7, 0, 6.2832, { fill: SELC, stroke: '#fff' }) : box(q[0], q[1], '#c2452d')); if (p.length > 1) PL.dim(g, ...p[p.length - 2], ...p[p.length - 1], 180, SELC); }
+    if (poly.length) { const p = poly.concat(hover && hover.p ? [hover.p] : []); if (poly.length > 2) { const c = closed(); g.poly(c, { fill: crossed(c) ? 'rgba(217,45,32,.12)' : 'rgba(31,127,196,.14)', stroke: SELC, w: 1.5, dash: [6, 4] }); } g.poly(p, { open: 1, stroke: SELC, w: 2.5 }); for (let i = 1; i < poly.length; i++) PL.dim(g, ...poly[i - 1], ...poly[i], 180, SELC); poly.forEach((q, i) => i ? g.arc(q[0], q[1], hs() * .7, 0, 6.2832, { fill: SELC, stroke: '#fff' }) : box(q[0], q[1], '#c2452d')); if (p.length > poly.length) PL.dim(g, ...p[p.length - 2], ...p[p.length - 1], 180, SELC); }
     if (calib) calib.pts.forEach(p => { g.line(p[0] - hs() * 2, p[1], p[0] + hs() * 2, p[1], { stroke: '#c2452d', w: 2 }); g.line(p[0], p[1] - hs() * 2, p[0], p[1] + hs() * 2, { stroke: '#c2452d', w: 2 }); });
     if (hover && !drag && !calib) {
       if (tool === 'item' && hover.it) PL.item(g, hover.it, { stroke: SELC, w: 1.5, fill: 'rgba(231,242,250,.8)' });
@@ -201,7 +201,7 @@
     const q = seat(x, y, maxD); if (!q) return null; const { wall: b, l, h } = q; let s = q.s;
     if (type === 'nuki') return { wall: b, s0: l, s1: h, w: h - l };
     const g = 75, room = h - l - g * 2; if (room < 250) return null; w = Math.min(w, room);
-    const c = b.dx * b.x1 + b.dy * b.y1, st = P.grid ? P.grid / 2 : P.snap ? P.module / (P.snap === 3 ? 6 : 4) : 10; s = Math.round((s + c) / st) * st - c; s = Math.max(l + g + w / 2, Math.min(h - g - w / 2, s));
+    const c = b.dx * b.x1 + b.dy * b.y1, st = P.grid ? P.grid / 2 : P.snap ? P.module / ({ 3: 6, 6: 12 }[P.snap] || 4) : 10; s = Math.round((s + c) / st) * st - c; s = Math.max(l + g + w / 2, Math.min(h - g - w / 2, s));
     return { wall: b, s0: s - w / 2, s1: s + w / 2, w };
   }
   // 家具を壁にぴったり寄せる
@@ -252,7 +252,7 @@
   function move(e) {
     if (!P) return;
     const [x, y] = W(e); hover = { p: [sn(x), sn(y)], x, y };
-    if (poly.length && !e.altKey && e.shiftKey) { const a = poly[poly.length - 1]; if (Math.abs(x - a[0]) > Math.abs(y - a[1])) hover.p[1] = a[1]; else hover.p[0] = a[0]; }
+    if (poly.length && !e.altKey && (e.shiftKey || orth)) { const a = poly[poly.length - 1]; if (Math.abs(x - a[0]) > Math.abs(y - a[1])) hover.p[1] = a[1]; else hover.p[0] = a[0]; }
     if (isTwo()) { const b = seat(x, y, 450); if (b) hover.st = Object.assign(b, { s: along(b, x, y) }); }
     else if (tool === 'open') { const s = wallSpot(x, y, conf(pick.open).w, pick.open, 450); if (s) hover.q = { wall: s.wall, s0: s.s0, s1: s.s1, o: mkOpen(s, x, y) }; }
     if (tool === 'roof') hover.edge = roofEdge(x, y);
@@ -338,9 +338,40 @@
     else if (tool === 'item') { const it = hover.it; F().items.push(it); sel = { t: 'item', id: it.id }; hover = null; commit(); }
     else if (tool === 'text') ask('文字を入れる', '', s => { if (!s) return; const o = { id: C.uid(), s, x: Math.round(x), y: Math.round(y), size: 220 }; F().texts.push(o); sel = { t: 'text', id: o.id }; commit(); });
     else if (tool === 'pickr') pickOne(x, y);
-    else if (tool === 'poly') { const p = hover.p; if (poly.length > 2 && Math.hypot(p[0] - poly[0][0], p[1] - poly[0][1]) < Math.max(20, 14 / cam.s)) return closePoly(); const l = poly[poly.length - 1]; if (!l || l[0] !== p[0] || l[1] !== p[1]) poly.push(p); draw(); hintUi(); }
+    else if (tool === 'poly') { const p = hover.p, near = (u, v) => Math.hypot(u - poly[0][0], v - poly[0][1]) < Math.max(20, 14 / cam.s); if (poly.length > 2 && (near(...p) || near(x, y))) return closePoly(); const l = poly[poly.length - 1]; if (!l || l[0] !== p[0] || l[1] !== p[1]) poly.push(p); draw(); hintUi(); }
   }
-  function closePoly() { const p = poly.filter((a, i) => { const b = poly[(i + poly.length - 1) % poly.length], c = poly[(i + 1) % poly.length]; return Math.abs((a[0] - b[0]) * (c[1] - b[1]) - (a[1] - b[1]) * (c[0] - b[0])) > 1; }); poly = []; if (p.length > 2 && C.area(p) > 5e4) addRoom(pick.poly, p); else draw(); }
+  // ---- 一点ずつ指定して描く部屋（多角形） ---- orth=直角にそろえる
+  let orth = false;
+  // 最初の点まで閉じた形。直角のときは、足りない角を1つ補う
+  function closed() {
+    const p = poly.slice(), n = p.length; if (orth && n > 2) { const a = p[n - 2], l = p[n - 1], f = p[0]; if (Math.abs(l[0] - f[0]) > 1 && Math.abs(l[1] - f[1]) > 1) p.push(Math.abs(l[1] - a[1]) < 1 ? [l[0], f[1]] : [f[0], l[1]]); }
+    return p.filter((a, i) => { const b = p[(i + p.length - 1) % p.length], c = p[(i + 1) % p.length]; return Math.abs((a[0] - b[0]) * (c[1] - b[1]) - (a[1] - b[1]) * (c[0] - b[0])) > 1; });
+  }
+  // 辺どうしが交わる・重なる形は、部屋にできない
+  function crossed(p) {
+    const n = p.length, sd = (a, b, c) => { const v = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); return Math.abs(v) < 1 ? 0 : Math.sign(v); }, on = (a, b, c) => sd(a, b, c) === 0 && c[0] >= Math.min(a[0], b[0]) - .5 && c[0] <= Math.max(a[0], b[0]) + .5 && c[1] >= Math.min(a[1], b[1]) - .5 && c[1] <= Math.max(a[1], b[1]) + .5;
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) { if (!i && j === n - 1) continue; const a = p[i], b = p[i + 1], c = p[j], d = p[(j + 1) % n]; if (on(a, b, c) || on(a, b, d) || on(c, d, a) || on(c, d, b) || sd(a, b, c) * sd(a, b, d) < 0 && sd(c, d, a) * sd(c, d, b) < 0) return true; }
+    return false;
+  }
+  function closePoly() {
+    const p = closed(); if (p.length > 2 && crossed(p)) return toast('線が交わっています。「1点戻す」で直してください');
+    if (p.length < 3 || C.area(p) < 5e4) return toast('部屋の形になっていません。角を3つ以上、広がるように指定してください'); poly = []; hover = null; addRoom(pick.poly, p); toast(`「${C.ROOMS[pick.poly].n}」を描きました`);
+  }
+  function polyAdd(x, y) {
+    const l = poly[poly.length - 1], f = poly[0]; if (poly.length > 2 && Math.hypot(x - f[0], y - f[1]) < 1) return closePoly(); if (!l || l[0] !== x || l[1] !== y) poly.push([x, y]);
+    const r = cv.getBoundingClientRect(), u = cam.x + x * cam.s, v = cam.y + y * cam.s, m = 70; if (u < m) cam.x += m - u; if (u > r.width - m) cam.x -= u - r.width + m; if (v < 150) cam.y += 150 - v; if (v > r.height - 150) cam.y -= v - r.height + 150; hover = null; draw(); hintUi();
+  }
+  function pbar() {
+    const e = $('#pbar'), on = view === 'plan' && tool === 'poly'; if (e.hidden === on) e.hidden = !on; $('#undo').disabled = !undo.length && !(on && poly.length); document.body.classList.toggle('poly', on); if (!on) return;
+    if (!e.firstChild) e.innerHTML = '<div class="pm"></div><div class="pr"><button data-q="back">1点戻す</button><button data-q="clear">描き直す</button><button data-q="end" class="pri">ここで完成</button><label><input type="checkbox" id="orth"> 直角にそろえる</label></div><div class="pr pn"><span>次の角まで</span><input type="number" id="plen" value="1820" min="10" max="30000" step="10" inputmode="decimal" aria-label="次の角までの長さ（mm）"><span>mm</span><button data-d="-1,0" aria-label="左へ">←</button><button data-d="0,-1" aria-label="上へ">↑</button><button data-d="0,1" aria-label="下へ">↓</button><button data-d="1,0" aria-label="右へ">→</button></div>';
+    const n = poly.length, c = n > 2 ? closed() : [], ok = c.length > 2 && !crossed(c) && C.area(c) >= 5e4, nm = C.ROOMS[pick.poly].n; e.querySelector('.pm').innerHTML = !n ? `<b>「${nm}」を一点ずつ描く</b>　最初の角を指定してください` : `<b>「${nm}」 ${n}点</b>　${n < 3 ? '次の角を指定してください' : ok ? `いま完成すると ${(C.area(c) / (P.module * P.module * 2)).toFixed(1)}帖` : c.length > 2 && crossed(c) ? '線が交わっています' : '角がまっすぐ並んでいます'}`;
+    e.querySelectorAll('[data-q=back],[data-q=clear],[data-d]').forEach(b => b.disabled = !n); e.querySelector('[data-q=end]').disabled = !ok; $('#orth').checked = orth;
+  }
+  $('#pbar').onclick = e => {
+    const q = e.target.dataset.q, d = e.target.dataset.d; if (q === 'back') { poly.pop(); hover = null; } if (q === 'clear') { poly = []; hover = null; } if (q === 'end') return closePoly();
+    if (d) { const v = parseFloat($('#plen').value), l = poly[poly.length - 1], [x, y] = d.split(',').map(Number); if (!(v >= 10 && v <= 30000)) return toast('10〜30000の数字で入れてください'); return polyAdd(Math.round((l[0] + x * v) * 100) / 100, Math.round((l[1] + y * v) * 100) / 100); } if (q) { draw(); hintUi(); }
+  };
+  $('#pbar').onchange = e => { if (e.target.id === 'orth') { orth = e.target.checked; hover = null; draw(); hintUi(); } };
   function addRoom(type, p) { const r = { id: C.uid(), type, name: C.ROOMS[type].n, p }; F().rooms.push(r); sel = { t: 'room', id: r.id }; commit(); }
   function cancel() { if (drag && drag.wait) return settle(); if (grp.length) { if (drag && drag.undo) { P = JSON.parse(snap0); derive(); } drag = null; return setG([]); } if (drag && drag.undo) { P = JSON.parse(snap0); derive(); } drag = null; if (poly.length) poly.pop(); else if (calib) calib = null; else if (umove) umove = false; else if (tool !== 'select') setTool('select'); else { sel = null; ui(); } draw(); hintUi(); }
 
@@ -426,7 +457,7 @@ $('#edit').innerHTML = ib('id="undo"', 'undo', '戻す', '元に戻す（Ctrl+Z�
   function palette() {
     const el = $('#palette'), top = el.scrollTop, group = (L, f) => { const g = {}; for (const i in L) (g[L[i].g] = g[L[i].g] || []).push(i); return Object.entries(g).map(([n, a]) => `<h4>${n}</h4><div class="pg">${a.map(f).join('')}</div>`).join(''); };
     $('#lt').textContent = { select: 'はじめかた', range: '範囲選択', room: '部屋', poly: '部屋', open: '建具', item: '部品', wall: '壁', dim: '寸法', text: '文字', roof: '屋根', note: '工事メモ', pickr: '部屋を拾う' }[tool];
-    if (tool === 'room' || tool === 'poly') el.innerHTML = seg('t', tool, { room: '四角', poly: '多角形' }) + `<div class="rl">${Object.keys(C.ROOMS).map(i => `<button class="pi ${pick[tool] === i ? 'on' : ''}" data-i="${i}"><i style="background:${C.ROOMS[i].fill}"></i>${C.ROOMS[i].n}</button>`).join('')}</div>`;
+    if (tool === 'room' || tool === 'poly') el.innerHTML = seg('t', tool, { room: '四角', poly: '一点ずつ' }) + `<div class="rl">${Object.keys(C.ROOMS).map(i => `<button class="pi ${pick[tool] === i ? 'on' : ''}" data-i="${i}"><i style="background:${C.ROOMS[i].fill}"></i>${C.ROOMS[i].n}</button>`).join('')}</div>`;
     else if (tool === 'open') {
       const t = pick.open, d = C.OPENS[t], f = conf(t), v = VAR(t), n = f.n || (d.sym === 'fold' ? 2 : d.panes);
       el.innerHTML = `<div class="cfg"><div class="smp"><b>${d.n}</b><canvas id="smp"></canvas></div>${v ? seg('n', n, v) : ''}${t === 'nuki' ? '' : seg('two', two ? 1 : 0, { 1: '2点で幅', 0: '決まった幅' }) + (two ? '' : pnum('幅', 'w', f.w, 10)) + pnum('高さ', 'h', f.h, 50) + pnum('上端の高さ', 'top', f.top, 50)}</div>` + group(C.OPENS, i => `<button class="pi th ${t === i ? 'on' : ''}" data-i="${i}"><canvas></canvas>${C.OPENS[i].n}</button>`);
@@ -470,8 +501,8 @@ $('#edit').innerHTML = ib('id="undo"', 'undo', '戻す', '元に戻す（Ctrl+Z�
   wide(wasUi('madori-wide')); foldLeft(wasUi('madori-fold'));
   const fine = matchMedia('(pointer:fine)').matches;
   function hintUi() {
-    ubar();
-    let s = ''; if (view === 'plan') s = umove ? '下図をドラッグして動かす（Escか右クリックで終わる）' : calib ? '下図の上で、長さの分かる2点をクリック（' + calib.pts.length + '/2）' : tool === 'select' ? (sel ? '' : F().rooms.length ? '' : '「部屋」を選んで、図面の上をドラッグしてください') : { range: grp.length ? '選んだものの上をドラッグして移動' : 'ドラッグで囲んで、まとめて選ぶ', room: drag && drag.wait ? '反対の角をクリック（右クリックでやめる）' : '「' + C.ROOMS[pick.room].n + '」の角をクリックし、反対の角をもう一度クリック（ドラッグでも可）', roof: P.floors.some(f => f.rooms.length) ? (['kata', 'riku'].includes(P.roof.type) ? '左の欄で屋根の形を選べます' : '辺をクリックすると、軒とけらば（妻側）が入れ替わります') : '先に部屋を描いてください', poly: poly.length ? '角をクリック。最初の点に戻ると完成（右クリックで1つ戻る）' : '角を順にクリックして「' + C.ROOMS[pick.poly].n + '」を描く', open: isTwo() ? (drag && drag.k === 'dir' ? '開く向きにマウスを動かして、クリックで決定' : drag && drag.wait ? '終わりの位置をクリック（同じ所なら標準の幅）' : '「' + C.OPENS[pick.open].n + '」の始まりを、壁の上でクリック') : '壁をクリックして「' + C.OPENS[pick.open].n + '」を付ける' + (fine ? '（F：左右反転）' : ''), item: 'クリックで「' + LIST[pick.item].n + '」を置く' + (fine ? '（R：回転、F：反転）' : ''), wall: 'ドラッグで壁を引く' + (fine ? '（Alt：斜めも可）' : ''), dim: 'ドラッグで寸法を測る', text: '文字を入れる所をクリック', note: noteM === 'pen' ? 'なぞって書く' : '工事する所をクリックして、内容を書く', pickr: '下図の部屋の中をクリック' }[tool];
+    ubar(); pbar();
+    let s = ''; if (view === 'plan') s = umove ? '下図をドラッグして動かす（Escか右クリックで終わる）' : calib ? '下図の上で、長さの分かる2点をクリック（' + calib.pts.length + '/2）' : tool === 'select' ? (sel ? '' : F().rooms.length ? '' : '「部屋」を選んで、図面の上をドラッグしてください') : { range: grp.length ? '選んだものの上をドラッグして移動' : 'ドラッグで囲んで、まとめて選ぶ', room: drag && drag.wait ? '反対の角をクリック（右クリックでやめる）' : '「' + C.ROOMS[pick.room].n + '」の角をクリックし、反対の角をもう一度クリック（ドラッグでも可）', roof: P.floors.some(f => f.rooms.length) ? (['kata', 'riku'].includes(P.roof.type) ? '左の欄で屋根の形を選べます' : '辺をクリックすると、軒とけらば（妻側）が入れ替わります') : '先に部屋を描いてください', poly: poly.length ? '次の角をクリック。最初の赤い点に戻ると完成（右クリックで1点戻る）' : '角を順にクリックして「' + C.ROOMS[pick.poly].n + '」を描く', open: isTwo() ? (drag && drag.k === 'dir' ? '開く向きにマウスを動かして、クリックで決定' : drag && drag.wait ? '終わりの位置をクリック（同じ所なら標準の幅）' : '「' + C.OPENS[pick.open].n + '」の始まりを、壁の上でクリック') : '壁をクリックして「' + C.OPENS[pick.open].n + '」を付ける' + (fine ? '（F：左右反転）' : ''), item: 'クリックで「' + LIST[pick.item].n + '」を置く' + (fine ? '（R：回転、F：反転）' : ''), wall: 'ドラッグで壁を引く' + (fine ? '（Alt：斜めも可）' : ''), dim: 'ドラッグで寸法を測る', text: '文字を入れる所をクリック', note: noteM === 'pen' ? 'なぞって書く' : '工事する所をクリックして、内容を書く', pickr: '下図の部屋の中をクリック' }[tool];
     if (view === '3d' && !GL) s = 'この端末・ブラウザは立体表示（WebGL2）に対応していません'; $('#hint').textContent = s;
   }
 
@@ -512,7 +543,7 @@ $('#edit').innerHTML = ib('id="undo"', 'undo', '戻す', '元に戻す（Ctrl+Z�
 <h4>外まわりの配色（まとめて変える）</h4><div class="sch">${SCHEMES.map((c, i) => `<button data-a="sch" data-i="${i}" class="${c[1] === R.color && c[2] === L.ext && c[3] === L.door ? 'on' : ''}"><svg viewBox="0 0 40 28"><path d="M6 12h28v15H6z" fill="${c[2]}"/><path d="M1 13L20 1l19 12z" fill="${c[1]}"/><path d="M17 17h7v10h-7z" fill="${c[3]}"/></svg>${c[0]}</button>`).join('')}</div>
 <h4>外まわり・内装の色</h4>${seld('外壁', '#look.extMat', L.extMat, { siding: 'サイディング', plain: '塗り壁', boards: '板張り', tile: 'タイル', brick: 'レンガ' })}${colr('外壁の色', '#look.ext', L.ext)}${colr('サッシ', '#look.sash', L.sash)}${colr('玄関ドア', '#look.door', L.door)}${colr('室内ドア', '#look.inDoor', L.inDoor)}${colr('室内の壁', '#look.wall', L.wall)}<div class="row"><button data-a="conf">寸法・方位の設定</button></div>`;
     }
-    el.innerHTML = h; hintUi(); if (view === 'table') table(); if (view === 'cmp') cmpUi(); document.body.className = view === '3d' ? 'v3' : view === 'table' ? 'vt' : view === 'cmp' ? 'vc' : ''; if (on) document.body.classList.add('side'); if (tool === 'select') document.body.classList.add('ts'); if (view === 'plan' && (P.reno || U())) document.body.classList.add('hasf'); if (talk) document.body.classList.add('talk'); ubar();
+    el.innerHTML = h; hintUi(); if (view === 'table') table(); if (view === 'cmp') cmpUi(); document.body.className = view === '3d' ? 'v3' : view === 'table' ? 'vt' : view === 'cmp' ? 'vc' : ''; if (on) document.body.classList.add('side'); if (tool === 'select') document.body.classList.add('ts'); if (view === 'plan' && (P.reno || U())) document.body.classList.add('hasf'); if (talk) document.body.classList.add('talk'); ubar(); pbar();
   }
   $('#props').addEventListener('change', e => {
     if (e.target.id === 'lk') { linkWalls = e.target.checked; return; } const key = e.target.dataset.p; if (!key) return; let v = e.target.value; if (e.target.type === 'number') { v = parseFloat(v); if (!isFinite(v)) return ui(); v = Math.max(parseFloat(e.target.min) || (e.target.min === '0' ? 0 : -1e5), Math.min(30000, v)); }
@@ -838,7 +869,7 @@ ${I.list && I.list.length > 1 ? sel2('iL', cad ? '図面' : 'ページ', I.list.
   // 読み込んだデータの形を確かめて、足りない所を補う
   function fix(p) {
     const b = C.newProject(), n = (v, d) => typeof v === 'number' && isFinite(v) ? v : d, col = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d; if (!p || !Array.isArray(p.floors) || !p.floors.length) throw new Error('bad');
-    const o = Object.assign(b, { id: String(p.id || b.id), name: String(p.name || b.name).slice(0, 80), at: n(p.at, 0), memo: String(p.memo || '') }); for (const q of ['module', 'snap', 'ceil', 'floorH', 'base', 'north', 'site']) o[q] = n(p[q], b[q]); o.snap = [0, 1, 2, 3, 4].includes(o.snap) ? o.snap : 2; o.grid = n(p.grid, 0) > 0 ? Math.max(10, Math.min(5000, p.grid)) : 0; if (o.module < 300) o.module = 910;
+    const o = Object.assign(b, { id: String(p.id || b.id), name: String(p.name || b.name).slice(0, 80), at: n(p.at, 0), memo: String(p.memo || '') }); for (const q of ['module', 'snap', 'ceil', 'floorH', 'base', 'north', 'site']) o[q] = n(p[q], b[q]); o.snap = [0, 1, 2, 3, 4, 6].includes(o.snap) ? o.snap : 2; o.grid = n(p.grid, 0) > 0 ? Math.max(10, Math.min(5000, p.grid)) : 0; if (o.module < 300) o.module = 910;
     const r = p.roof || {}, l = p.look || {}; o.roof = { type: ['yose', 'kiri', 'kata', 'riku', 'free'].includes(r.type) ? r.type : 'yose', pitch: n(r.pitch, 4), eave: n(r.eave, 600), kera: n(r.kera, n(r.eave, 600)), gab: Object.fromEntries(Object.keys(r.gab || {}).filter(q => /^\d+[nsew]$/.test(q) && r.gab[q]).map(q => [q, 1])), dir: ['x', 'y', 'n', 's', 'e', 'w'].includes(r.dir) ? r.dir : 'auto', color: col(r.color, b.roof.color) }; for (const q in b.look) o.look[q] = q === 'sty' ? (STYLE.has(l[q]) ? l[q] : '') : q === 'extMat' ? (['siding', 'plain', 'boards', 'tile', 'brick'].includes(l[q]) ? l[q] : 'siding') : col(l[q], b.look[q]);
     const ok = (a, ks) => ks.every(q => typeof a[q] === 'number' && isFinite(a[q])), arr = v => Array.isArray(v) ? v.filter(q => q && typeof q === 'object') : [], cc = q => { for (const c of ['wall', 'color', 'c']) if (q[c] && col(q[c], '') === '') delete q[c]; q.id = String(q.id || C.uid()).replace(/[^\w-]/g, ''); return q; };
     const und = u => u && ok(u, ['x', 'y', 'w', 'op']) && u.w > 0 ? { id: String(u.id).replace(/[^\w-]/g, ''), x: u.x, y: u.y, w: u.w, op: u.op, ...(u.hide ? { hide: 1 } : {}), ...(u.ai ? { ai: 1 } : {}) } : null;

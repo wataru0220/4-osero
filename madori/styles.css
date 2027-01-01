@@ -153,3 +153,8 @@ claude-share{--claude-color:#fff;margin-left:auto;flex:none}
 header #inst{background:#ffd23f;color:#3a2c00;border-color:#ffd23f;font-weight:600;white-space:nowrap;margin-left:auto}header #inst[hidden]{display:none}.ins{padding-left:1.4em;line-height:1.9;margin:8px 0}
 @media(max-width:760px){header #inst{display:none}}
 #inst:not([hidden])~claude-share{margin-left:0}
+/* 一点ずつ描く部屋の操作欄 */
+#pbar{position:absolute;z-index:3;left:265px;top:62px;max-width:calc(100% - 560px);min-width:300px;background:rgba(255,255,255,.97);border:1px solid var(--line);border-top:4px solid #1f7fc4;border-radius:10px;box-shadow:0 4px 16px rgba(20,40,60,.18);padding:8px 10px;font-size:13.5px}#pbar[hidden]{display:none}.pm{line-height:1.5}.pr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}.pr button{min-height:38px;padding:4px 12px}.pr button:disabled{opacity:.4}.pr label{display:flex;gap:6px;align-items:center;min-height:30px}.pn input{width:84px;min-height:38px;padding:3px 6px;text-align:right;font:inherit}.pn button{min-width:40px;padding:4px 8px;font-size:17px}
+html.lmin #pbar{left:150px}body.talk #pbar{max-width:calc(100% - 690px)}
+@media(max-width:760px){body.poly #hint{display:none}#pbar,html.lmin #pbar{left:8px;right:8px;top:56px;max-width:none;min-width:0;padding:5px 8px;font-size:13px}#pbar .pr{margin-top:5px;gap:5px}#pbar .pr button{flex:1;padding:4px 6px}#pbar .pn input{width:70px}body.talk #pbar{display:none}}
+@media(min-width:761px) and (max-width:1120px){#pbar{left:224px;max-width:calc(100% - 500px)}}
