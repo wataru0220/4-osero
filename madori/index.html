@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>栗駒間取り帳</title>
+<meta name="description" content="部屋を並べるだけで壁ができ、そのまま立体で見られる間取り作図アプリ">
+<meta name="claude:search" content="リフォームの間取り作図アプリ。部屋を並べると壁ができ、右下の「AIに相談」で、間仕切を外す・和室を洋室にする・内窓を付けるなどを話し言葉で頼むと図面が変わる。前後の比較、立体表示、面積表、写真・PDF・CADの取り込みもできる間取り図ツール。Floor plan editor with AI chat.">
+<meta name="theme-color" content="#1565b8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="bMenu" class="menu" aria-label="図面のメニュー">☰</button>
+    <button id="title" title="図面の名前と設定"></button>
+    <nav id="views"><button data-v="plan">平面図</button><button data-v="3d">立体</button><button data-v="cmp">前後比較</button><button data-v="table">面積・建具</button></nav>
+    <button id="inst" hidden>アプリにする</button>
+    <claude-share></claude-share>
+  </header>
+  <div id="bar">
+    <div class="tg files" id="files"></div>
+    <div class="tg" id="edit"></div>
+    <div class="tg" id="tools"></div>
+    <div class="tg" id="acts"></div>
+  </div>
+  <main>
+    <aside id="left">
+      <div class="ph" id="lh"><b id="lt"></b><button id="lm" aria-label="左の欄をたたむ／ひらく">たたむ</button></div>
+      <div id="palette"></div>
+    </aside>
+    <section id="stage">
+      <canvas id="plan" tabindex="0"></canvas>
+      <canvas id="gl" hidden></canvas>
+      <div id="table" hidden></div>
+      <div id="cmp" hidden></div>
+      <div id="floors"></div>
+      <div id="zoom"><button data-z="in" aria-label="拡大">＋</button><button data-z="out" aria-label="縮小">−</button><button data-z="fit">全体</button><button data-turn title="図面全体を右に90°回す">↻ 図面を回転</button></div>
+      <label id="grid"></label>
+      <div id="bar3d" hidden></div>
+      <div id="pad" hidden><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="s">▼</button><button data-k="d">▶</button></div>
+      <div id="ubar" hidden></div>
+      <div id="hint"></div>
+      <div id="pers" hidden><div class="ph" id="psh"><b>パース</b><button data-w="big">大きく表示</button><button data-w="x" aria-label="パースを閉じる">×</button></div><div id="pv"></div></div>
+    </section>
+    <aside id="props"></aside>
+  </main>
+</div>
+<dialog id="dlg"></dialog>
+<input type="file" id="file" hidden>
+<div id="toast" role="status"></div>
+<div id="sheets"></div>
+<script src="core.js"></script>
+<script src="parts.js"></script>
+<script src="plan.js"></script>
+<script src="view3d.js"></script>
+<script src="style.js"></script>
+<script src="compare.js"></script>
+<script src="import.js"></script>
+<script src="redraw.js"></script>
+<script src="chat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
