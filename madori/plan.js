@@ -113,6 +113,12 @@
   PL.pen = (g, o, col) => g.poly(o.p, { open: 1, stroke: col || o.c, w: Math.max(1.5, o.lw / g.px(1)) });
   PL.notes = (g, F, mn) => { g.layer('MEMO'); (F.pens || []).forEach(o => PL.pen(g, o)); (F.notes || []).forEach(o => PL.note(g, o, mn)); };
 
+  // --- 階段 --- 段の線と、上る向きの矢印
+  PL.stair = function (g, s, o) {
+    const c = Object.assign({ w: .8, stroke: '#4a5158' }, o); s.t.forEach((t, i) => { if (i) g.line(t.l[0][0], t.l[0][1], t.l[1][0], t.l[1][1], c); }); g.line(s.e[0][0], s.e[0][1], s.e[1][0], s.e[1][1], c); const m = s.t.map(t => t.c); if (m.length < 2) return; g.poly(m, Object.assign({}, c, { open: 1, fill: null })); const a = m[m.length - 1], z = m[m.length - 2], l = Math.hypot(a[0] - z[0], a[1] - z[1]) || 1, x = (a[0] - z[0]) / l, y = (a[1] - z[1]) / l;
+    g.poly([[a[0] - x * 110 - y * 70, a[1] - y * 110 + x * 70], a, [a[0] - x * 110 + y * 70, a[1] - y * 110 - x * 70]], Object.assign({}, c, { open: 1, fill: null })); g.arc(m[0][0], m[0][1], 35, 0, 6.2832, Object.assign({}, c, { fill: '#fff' }));
+  };
+
   // --- 図面全体 --- opt: grid,dims,items,names,area,ghost,colors,notes,under(下図を描く関数)
   PL.draw = function (g, P, k, D, opt) {
     const F = P.floors[k], M = P.module, M2 = M * M * 2;
@@ -139,6 +145,8 @@
     if (opt.grid) opt.grid(g);
     if (opt.items !== false) {
       g.layer('BIHIN');
+      if (k > 0) C.stairs(P, k - 1).forEach(s => { if (!s.room) return; if (!C.stairs(P, k).some(q => q.room && C.inside(q.p, s.t[0].c[0], s.t[0].c[1]))) { if (!F.rooms.some(r => r.type === 'kaidan' && C.inside(r.p, s.t[s.t.length - 1].c[0], s.t[s.t.length - 1].c[1]))) { const h = s.cut(P.ceil - 2000); if (h) g.poly(h, { fill: '#fff6ea', stroke: '#8d949a', w: 1 }); } PL.stair(g, s, { stroke: '#8d949a' }); } });
+      C.stairs(P, k).forEach(s => { if (s.room) PL.stair(g, s); });
       if (k > 0) P.floors[k - 1].items.forEach(t => { if (root.PARTS.LIST[t.type] && root.PARTS.LIST[t.type].stair) PL.item(g, t, { stroke: '#8d949a' }); });
       const el = t => (root.PARTS.LIST[t.type] || {}).g === '電気', lo = t => (root.PARTS.LIST[t.type] || {}).low;
       F.items.filter(lo).forEach(t => PL.item(g, t)); F.items.filter(t => !el(t) && !lo(t)).forEach(t => PL.item(g, t));

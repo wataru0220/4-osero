@@ -239,13 +239,13 @@
       }
       opens.push(q);
     }
-    walls.forEach(w => w.opens.sort((a, b) => a.s0 - b.s0));
+    walls.forEach(w => w.opens.sort((a, b) => a.s0 - b.s0)); const cleared = C.stairOpen ? C.stairOpen(P, k, walls) : [];
     const info = new Map();
     rooms.forEach((r, i) => {
       const tr = C.traps(r.p, rooms.slice(i + 1).map(q => q.p));
       info.set(r.id, { traps: tr, area: tr.reduce((s, t) => s + C.area(t), 0), label: C.labelPos(r, tr) });
     });
-    return { walls, rails, opens, info };
+    return { walls, rails, opens, info, cleared };
   };
   // 名前を置く場所：見えている範囲のいちばん広いところ
   C.labelPos = function (r, traps) {
@@ -260,7 +260,7 @@
   // 壁の実体がある区間（建具で抜けた所を除く）
   C.solid = function (w) {
     const out = []; let s = -w.ext0;
-    for (const q of w.opens) { if (q.s0 > s + 1) out.push([s, q.s0]); s = Math.max(s, q.s1); }
+    for (const q of w.opens) { if (q.o.under >= 1000) continue; if (q.s0 > s + 1) out.push([s, q.s0]); s = Math.max(s, q.s1); }
     if (w.len + w.ext1 > s + 1 && !(w.opens.length && w.ext1 && s >= w.len && w.opens[w.opens.length - 1].o.type === 'nuki')) out.push([s, w.len + w.ext1]);
     return out;
   };

@@ -8,7 +8,7 @@
   // 線分の集まり [a,b] から [c,d] を引く
   const minus = (s, c, d) => s.flatMap(([a, b]) => d <= a || c >= b ? [[a, b]] : [[a, c], [d, b]].filter(q => q[1] - q[0] > 1));
   // 壁のうち「壁なし」にした所を除いた範囲
-  const live = (w, D) => D.opens.filter(q => q.wall === w && q.o.type === 'nuki').reduce((s, q) => minus(s, q.s0, q.s1), [[0, w.len]]);
+  const live = (w, D) => w.opens.filter(q => q.o.type === 'nuki' && !(q.o.under >= 1000)).reduce((s, q) => minus(s, q.s0, q.s1), [[0, w.len]]);
   // X にあって Y にない壁
   function lost(X, Y) {
     let out = [];

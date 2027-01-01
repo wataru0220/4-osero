@@ -24,6 +24,9 @@
     this.quad(P(x0, y0, z0), P(x0, y1, z0), P(x0, y1, z1), P(x0, y0, z1), c.e[0], c.e[1], gl); this.quad(P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1), c.e[0], c.e[1], gl);
     this.quad(P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1), c.t[0], c.t[1], gl); this.quad(P(x0, y0, z0), P(x1, y0, z0), P(x1, y1, z0), P(x0, y1, z0), c.t[0], c.t[1], gl);
   };
+  Mesh.prototype.prism = function (p, z0, z1, col, m) { // 段。へこんだ形も塗れるよう、上と下は台形に分ける
+    p.forEach((a, i) => { const b = p[(i + 1) % p.length]; this.quad([...a, z0], [...b, z0], [...b, z1], [...a, z1], '#f1ede4'); }); for (const t of C.traps(p, [])) { this.quad(...t.map(q => [q[0], q[1], z1]), col, m); this.quad(...t.map(q => [q[0], q[1], z0]), '#f1ede4'); }
+  };
   Mesh.prototype.item = function (it, z0) {
     const d = root.PARTS.LIST[it.type]; if (!d) return;
     const T = root.PARTS.toWorld(it), P = (x, y, z) => { const p = T(x, y); return [p[0], p[1], z + z0]; }; z0 += it.z != null ? it.z : d.z > 2100 && this.ceil ? this.ceil - 2400 + d.z : (d.z || 0);
@@ -137,17 +140,18 @@
       if (!all && k !== mode) continue;
       const F = P.floors[k], D = DD[k], z0 = z[k], cut = all ? 1e9 : z0 + (low ? 1100 : P.ceil);
       const hole = r => { const t = C.ROOMS[r.type]; return t.k === 'void' || (r.type === 'kaidan' && k > 0); }, tall = r => r && all && k + 1 < n && (r.type === 'kaidan' || r.type === 'fukinuke' ? true : (() => { const c = D.info.get(r.id).label, u = roomAt(k + 1, c[0], c[1]); return !!u && u.type === 'fukinuke'; })());
+      const dig = C.holes(P, k), lift = all ? C.stairs(P, k).map(s => s.cut(P.ceil - 2000)).filter(Boolean) : [], less = (r, t, h) => h.length ? C.traps(r.p, F.rooms.slice(F.rooms.indexOf(r) + 1).map(q => q.p).concat(h)) : t;
       for (const r of F.rooms) {
         const d = C.ROOMS[r.type], inf = D.info.get(r.id), fl = r.floor || d.floor, fm = FLOOR[fl], zf = z0 - (k === 0 || d.k === 'out' ? d.drop || 0 : 0);
         if (fm && !hole(r)) {
-          for (const t of inf.traps) { const q = t.map(p => [p[0], p[1], zf]); M.quad(q[0], q[1], q[2], q[3], fm[0], fm[1]); }
+          for (const t of less(r, inf.traps, dig)) { const q = t.map(p => [p[0], p[1], zf]); M.quad(q[0], q[1], q[2], q[3], fm[0], fm[1]); }
           if (fl === 'tatami' && Math.abs(inf.area - C.area(r.p)) < 100) C.tatami(r, P.module).forEach(m => { const hz = m[2] >= m[3], b = 28, c = '#3f5140'; const s = (x, y, w, h) => M.quad([x, y, zf + 3], [x + w, y, zf + 3], [x + w, y + h, zf + 3], [x, y + h, zf + 3], c); if (hz) { s(m[0], m[1], m[2], b); s(m[0], m[1] + m[3] - b, m[2], b); } else { s(m[0], m[1], b, m[3]); s(m[0] + m[2] - b, m[1], b, m[3]); } });
         }
         if (d.k === 'out') { // 屋外の床の側面
           const zb = k === 0 ? 0 : z0 - 300; for (let i = 0; i < r.p.length; i++) { const a = r.p[i], b = r.p[(i + 1) % r.p.length]; M.quad([...a, zb], [...b, zb], [...b, zf], [...a, zf], k ? P.look.ext : r.type === 'deck' ? '#8a6540' : '#b9b8b2', k ? 0 : 8); }
           if (k > 0) for (const t of inf.traps) { const q = t.map(p => [p[0], p[1], zb]); M.quad(q[0], q[1], q[2], q[3], '#e9e6de'); }
           if (r.type === 'porch' && all) { const c = inf.label, u = roomAt(k + 1, c[0], c[1]); if (!u) { const b = C.bbox(r.p); M.box(I, b[0] - 100, b[1] - 100, z0 + P.ceil + 60, b[2] + 100, b[3] + 100, z0 + P.ceil + 200, { a: ['#dcd8ce', 0], b: ['#dcd8ce', 0], e: ['#dcd8ce', 0], t: [P.roof.color, 0] }); } }
-        } else if (all && !tall(r)) for (const t of inf.traps) { const q = t.map(p => [p[0], p[1], z0 + Math.min(r.ch || P.ceil, P.floorH - 20)]), y = sty(r); M.quad(q[0], q[1], q[2], q[3], y ? y.ceil : '#fbfaf6', 13); }
+        } else if (all && !tall(r)) for (const t of less(r, inf.traps, lift)) { const q = t.map(p => [p[0], p[1], z0 + Math.min(r.ch || P.ceil, P.floorH - 20)]), y = sty(r); M.quad(q[0], q[1], q[2], q[3], y ? y.ceil : '#fbfaf6', 13); }
       }
       for (const w of D.walls) {
         const T = (s, v) => [w.x1 + w.dx * s + w.nx * v, w.y1 + w.dy * s + w.ny * v], h = w.T / 2, face = (r, g) => !C.isIn(r) ? ext : r.aw && g && root.STYLE && root.STYLE.dir(w, g) === r.aw.s ? [r.aw.c, MAT[r.aw.m] || 0] : [r.wall || P.look.wall, 0], isE = w.kind === 'ext';
@@ -161,10 +165,11 @@
           for (const o of w.opens) {
             const a = Math.max(s0, o.s0), b = o.s1 >= w.len - 1 ? Math.min(s1, o.s1) : Math.min(s1, o.s1); if (b - a < .5) continue;
             seg(s, a, zb, zt); s = Math.max(s, b);
-            if (o.o.type === 'nuki') continue;
+            if (o.o.type === 'nuki' && !o.o.auto) continue;
+            if (o.o.auto) { if (o.o.under) seg(a, b, zb, Math.min(zt, z0 + o.o.under)); if (!o.o.clear) seg(a, b, z0 + P.ceil, zt); continue; }
             seg(a, b, zb, Math.min(zt, z0 + o.o.sill)); seg(a, b, z0 + o.o.sill + o.o.h, zt);
           }
-          const nukiEnd = w.opens.some(o => o.o.type === 'nuki' && o.s1 >= w.len - 2); if (!(nukiEnd && s >= w.len - 2)) seg(s, s1, zb, zt);
+          const nukiEnd = w.opens.some(o => o.o.type === 'nuki' && !o.o.under && o.s1 >= w.len - 2); if (!(nukiEnd && s >= w.len - 2)) seg(s, s1, zb, zt);
           if (k === 0 && isE) M.box(T, s0, -h + 15, 0, s1, h - 15, zb, '#b4b3ad', 8);
         });
       }
@@ -176,7 +181,12 @@
         M.map = r && C.isIn(r) && root.STYLE ? root.STYLE.furn(sty(r)) : null;
         M.ceil = Math.min(r && r.ch || P.ceil, P.floorH - 20); M.item(d.stair ? Object.assign({}, it, { h: P.floorH }) : it, !r && kk === 0 ? (all || k === 0 ? 0 : -9999) : base - (t && (kk === 0 || t.k === 'out') ? t.drop || 0 : 0)); M.map = null;
       };
+      const climb = kk => C.stairs(P, kk).forEach(s => { if (!s.room) { return; } const b = z[k] - (kk < k ? P.floorH : 0); for (const t of s.t) M.prism(t.p, b + Math.max(0, t.top - 260), b + t.top, '#b98a57', 10); });
+      climb(k);
+      // 階段の上の、天井と上の階の床の間をふさぐ
+      if (all) for (const s of C.stairs(P, k)) { const h = s.cut(P.ceil - 2000); if (!h) continue; h.forEach((a, i) => { const b = h[(i + 1) % h.length], x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[1] - a[1]) / l * 60, uy = -(b[0] - a[0]) / l * 60, o = C.inside(h, x + ux, y + uy) ? [x - ux, y - uy] : [x + ux, y + uy], r = C.topRoom(F.rooms, o[0], o[1]); if (r && !tall(r) && C.isIn(r)) M.quad([a[0], a[1], z0 + Math.min(r.ch || P.ceil, P.floorH - 20)], [b[0], b[1], z0 + Math.min(r.ch || P.ceil, P.floorH - 20)], [b[0], b[1], z0 + P.floorH], [a[0], a[1], z0 + P.floorH], '#f1ede4'); }); }
       F.items.forEach(it => put(it, k));
+      if (!all && k > 0) { const c = new Mesh(), o = M.v; M.v = c.v; climb(k - 1); M.v = o; for (let i = 0; i < c.v.length; i += 30) if (Math.max(c.v[i + 1], c.v[i + 11], c.v[i + 21]) > P.base * MM - 1.4) for (let j = 0; j < 30; j++) o.push(c.v[i + j]); }
       if (!all && k > 0) P.floors[k - 1].items.forEach(it => { if ((root.PARTS.LIST[it.type] || {}).stair) { const c = new Mesh(), o = M.v; M.v = c.v; put(it, k - 1); M.v = o; for (let i = 0; i < c.v.length; i += 30) { if (Math.max(c.v[i + 1], c.v[i + 11], c.v[i + 21]) > P.base * MM - 1.4) for (let j = 0; j < 30; j++) o.push(c.v[i + j]); } } });
     }
     if (all) roofs(M, P, G, z);
